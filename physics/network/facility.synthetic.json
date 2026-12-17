@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "source": "synthetic-test-only",
+  "pressure": {
+    "sensor": "gauge_pa",
+    "solver": "absolute_pa"
+  },
+  "control": "branch-b",
+  "nodes": [
+    {
+      "id": "well-a",
+      "kind": "well"
+    },
+    {
+      "id": "well-b",
+      "kind": "well"
+    },
+    {
+      "id": "join",
+      "kind": "junction"
+    },
+    {
+      "id": "blower",
+      "kind": "blower"
+    }
+  ],
+  "pipes": [
+    {
+      "id": "branch-a",
+      "start": "well-a",
+      "end": "join",
+      "lead": "A",
+      "sectors": [
+        "A"
+      ],
+      "id_m": 0.2,
+      "od_m": 0.22,
+      "profile_m": [
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "exposure": "exposed",
+      "cover_m": null,
+      "wall_k_w_mk": null,
+      "wall_rho_kg_m3": null,
+      "wall_cp_j_kgk": null
+    },
+    {
+      "id": "branch-b",
+      "start": "well-b",
+      "end": "join",
+      "lead": "B",
+      "sectors": [
+        "B"
+      ],
+      "id_m": 0.2,
+      "od_m": 0.22,
+      "profile_m": [
+        [
+          0,
+          2
+        ],
+        [
+          10,
+          1
+        ]
+      ],
+      "exposure": "buried",
+      "cover_m": null,
+      "wall_k_w_mk": null,
+      "wall_rho_kg_m3": null,
+      "wall_cp_j_kgk": null
+    },
+    {
+      "id": "header",
+      "start": "join",
+      "end": "blower",
+      "lead": "A",
+      "sectors": [
+        "A",
+        "B"
+      ],
+      "id_m": 0.2,
+      "od_m": 0.22,
+      "profile_m": [
+        [
+          0,
+          1
+        ],
+        [
+          12,
+          0
+        ]
+      ],
+      "exposure": "buried",
+      "cover_m": null,
+      "wall_k_w_mk": null,
+      "wall_rho_kg_m3": null,
+      "wall_cp_j_kgk": null
+    }
+  ],
+  "liquid_outlets": [
+    "collection"
+  ],
+  "drains": [
+    {
+      "id": "trap-a",
+      "pipe": "branch-a",
+      "station_m": 4,
+      "destination": "collection"
+    }
+  ],
+  "sensors": [
+    {
+      "id": "sensor-wall_c",
+      "pipe": "branch-a",
+      "field": "wall_c"
+    },
+    {
+      "id": "sensor-pressure_gauge_pa",
+      "pipe": "branch-a",
+      "field": "pressure_gauge_pa"
+    },
+    {
+      "id": "sensor-dry_flow_actual_m3h",
+      "pipe": "branch-a",
+      "field": "dry_flow_actual_m3h"
+    },
+    {
+      "id": "sensor-methane_dry_fraction",
+      "pipe": "branch-a",
+      "field": "methane_dry_fraction"
+    },
+    {
+      "id": "sensor-pool_depth_m",
+      "pipe": "branch-a",
+      "field": "pool_depth_m"
+    }
+  ]
+}

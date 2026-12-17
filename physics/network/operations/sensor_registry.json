@@ -1,0 +1,82 @@
+{
+  "sensor-wall_c": {
+    "asset": "branch-a",
+    "field": "wall_c"
+  },
+  "sensor-pressure_gauge_pa": {
+    "asset": "branch-a",
+    "field": "pressure_gauge_pa"
+  },
+  "sensor-dry_flow_actual_m3h": {
+    "asset": "branch-a",
+    "field": "dry_flow_actual_m3h"
+  },
+  "sensor-methane_dry_fraction": {
+    "asset": "branch-a",
+    "field": "methane_dry_fraction"
+  },
+  "sensor-pool_depth_m": {
+    "asset": "branch-a",
+    "field": "pool_depth_m"
+  },
+  "branch-b-pressure_gauge_pa": {
+    "asset": "branch-b",
+    "field": "pressure_gauge_pa"
+  },
+  "branch-b-wall_c": {
+    "asset": "branch-b",
+    "field": "wall_c"
+  },
+  "branch-b-dry_flow_actual_m3h": {
+    "asset": "branch-b",
+    "field": "dry_flow_actual_m3h"
+  },
+  "branch-b-pool_depth_m": {
+    "asset": "branch-b",
+    "field": "pool_depth_m"
+  },
+  "branch-b-methane_dry_fraction": {
+    "asset": "branch-b",
+    "field": "methane_dry_fraction"
+  },
+  "header-pressure_gauge_pa": {
+    "asset": "header",
+    "field": "pressure_gauge_pa"
+  },
+  "header-wall_c": {
+    "asset": "header",
+    "field": "wall_c"
+  },
+  "header-dry_flow_actual_m3h": {
+    "asset": "header",
+    "field": "dry_flow_actual_m3h"
+  },
+  "header-pool_depth_m": {
+    "asset": "header",
+    "field": "pool_depth_m"
+  },
+  "header-methane_dry_fraction": {
+    "asset": "header",
+    "field": "methane_dry_fraction"
+  },
+  "branch-b-soil_c": {
+    "asset": "branch-b",
+    "field": "soil_c"
+  },
+  "header-air_c": {
+    "asset": "header",
+    "field": "air_c"
+  },
+  "trap-a-pump_running": {
+    "asset": "trap-a",
+    "field": "pump_running"
+  },
+  "well-a-well_liquid_level_m": {
+    "asset": "well-a",
+    "field": "well_liquid_level_m"
+  },
+  "well-b-well_liquid_level_m": {
+    "asset": "well-b",
+    "field": "well_liquid_level_m"
+  }
+}
