@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "run_id": "demo-test",
+  "variant": "candidate",
+  "asset_id": "branch-a",
+  "step": 4,
+  "observed_at": "2026-12-17T12:00:00Z",
+  "wall_c": 1.2,
+  "pressure_gauge_pa": -320,
+  "dry_flow_actual_m3h": 60,
+  "methane_dry_fraction": 0.45,
+  "pool_depth_m": 0.02,
+  "missing": []
+}
