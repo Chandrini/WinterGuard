@@ -40,6 +40,30 @@ This replaces earlier project instructions on ML, continuous twins, automatic ac
 - Authenticate operator APIs. Check permitted sector and current assignment on every object server-side. Browser visibility, CORS and API keys alone cannot authorize a user. Store immutable audit evidence under restricted access. Require expected version and unique operation ID for mutations. Reject replay, duplicate command, stale version, unauthorized verification and cross-run writes.
 - No live AWS work before the team confirms account, region, eligible balance, budget and permitted use. Never redeem credits, upgrade plans, change IAM or accept new billing commitments based on a chat summary. Budgets notify with delay. Apply service limits, bounded retries, concurrency controls, retention, a stop procedure and teardown.
 
+## AWS Credit Preservation — Mandatory
+
+- Default to local development and offline testing.
+- Use AWS only when cloud integration is necessary.
+- Never assume a service is free.
+- Estimate cost before provisioning any resource.
+- Verify remaining credits and expiration dates.
+- Require explicit human approval before incurring costs.
+- Reserve at least 30% of credits for the final demo.
+- Avoid unnecessary deployments and repeated builds.
+- Prevent infinite loops and uncontrolled API requests.
+- Shut down unused resources after testing.
+- Never exceed the approved project budget.
+- If credit information is unavailable, pause paid operations.
+
+## Context Recovery
+
+After every context compaction or new session:
+1. Reread CONSTRAINTS.md.
+2. Reread HANDOFF.md.
+3. Check outstanding AWS spending decisions.
+4. Never assume previous spending approval.
+5. Continue only within the approved scope.
+
 ## 5. Continuity
 
 Read AGENTS.md, this file, HANDOFF.md, the assigned progress file and relevant contracts after each new session or compaction. Preserve changed user decisions with dates and rationale. A summary cannot authorize an action. Record tests actually run and failures honestly. If instructions conflict, surface the conflict before the affected operation. Continue independent safe work.
