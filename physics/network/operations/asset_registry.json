@@ -1,0 +1,69 @@
+{
+  "branch-a": {
+    "lead": "A",
+    "sectors": [
+      "A"
+    ],
+    "kind": "pipe"
+  },
+  "branch-b": {
+    "lead": "B",
+    "sectors": [
+      "B"
+    ],
+    "kind": "pipe"
+  },
+  "header": {
+    "lead": "A",
+    "sectors": [
+      "A",
+      "B"
+    ],
+    "kind": "pipe"
+  },
+  "well-a": {
+    "lead": "A",
+    "sectors": [
+      "A"
+    ],
+    "kind": "well"
+  },
+  "well-b": {
+    "lead": "B",
+    "sectors": [
+      "B"
+    ],
+    "kind": "well"
+  },
+  "join": {
+    "lead": "A",
+    "sectors": [
+      "A",
+      "B"
+    ],
+    "kind": "junction"
+  },
+  "blower": {
+    "lead": "A",
+    "sectors": [
+      "A",
+      "B"
+    ],
+    "kind": "blower"
+  },
+  "trap-a": {
+    "lead": "A",
+    "sectors": [
+      "A"
+    ],
+    "kind": "trap"
+  },
+  "collection": {
+    "lead": "A",
+    "sectors": [
+      "A",
+      "B"
+    ],
+    "kind": "outlet"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "pressure_gauge_pa": {
+    "unit": "Pa gauge",
+    "department": "gas",
+    "site_limits": null
+  },
+  "wall_c": {
+    "unit": "degC",
+    "department": "thermal",
+    "site_limits": null
+  },
+  "dry_flow_actual_m3h": {
+    "unit": "m3/h dry actual",
+    "department": "gas",
+    "site_limits": null
+  },
+  "pool_depth_m": {
+    "unit": "m above invert",
+    "department": "liquid",
+    "site_limits": null
+  },
+  "methane_dry_fraction": {
+    "unit": "mol/mol dry",
+    "department": "gas",
+    "site_limits": null
+  },
+  "pump_running": {
+    "unit": "boolean",
+    "department": "mechanical",
+    "site_limits": null
+  },
+  "air_c": {
+    "unit": "degC",
+    "department": "environment",
+    "site_limits": null
+  },
+  "soil_c": {
+    "unit": "degC",
+    "department": "environment",
+    "site_limits": null
+  },
+  "well_liquid_level_m": {
+    "unit": "m local datum",
+    "department": "liquid",
+    "site_limits": null
+  }
+}
