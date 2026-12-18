@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 var(--font); background: var(--bg); color: var(--text); }
+.host-bar { display: flex; align-items: stretch; min-height: 56px; padding: 0 28px; gap: 32px; border-bottom: 1px solid var(--line); background: #131c27; }
+.host-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 690; letter-spacing: -.03em; text-decoration: none; color: var(--text); }
+.brand-mark { display: grid; place-items: center; height: 25px; width: 25px; color: #101923; background: #dcebf8; font-size: 17px; font-weight: 900; font-style: italic; clip-path: polygon(10% 0,100% 0,90% 100%,0 100%); }
+.host-bar nav { display: flex; }
+.host-bar nav a { padding: 17px 13px 14px; border-bottom: 2px solid var(--blue); color: var(--text); text-decoration: none; }
+.host-status { margin-left: auto; align-self: center; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.host-status i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); margin-right: 6px; }
+@media (max-width: 600px) {
+  .host-bar { padding: 0 13px; gap: 8px; min-height: 49px; }
+  .host-brand { font-size: 15px; gap: 5px; }
+  .brand-mark { width: 21px; height: 21px; font-size: 15px; }
+  .host-bar nav a { padding: 14px 8px 11px; font-size: 12px; }
+  .host-status { font-size: 10px; }
+}

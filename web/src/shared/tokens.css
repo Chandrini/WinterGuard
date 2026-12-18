@@ -1,0 +1,14 @@
+:root {
+  color-scheme: dark;
+  --bg: #101720;
+  --surface: #151f2b;
+  --panel: #182431;
+  --line: #2e4052;
+  --text: #eff4f9;
+  --muted: #a5b7c9;
+  --blue: #50b3ff;
+  --cyan: #68dae4;
+  --amber: #f4bd6b;
+  --radius: 6px;
+  --font: "IBM Plex Sans", "Aptos", "Inter", system-ui, sans-serif;
+}
