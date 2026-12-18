@@ -56,3 +56,51 @@ The next milestones retain scenarios for baseline, targeted and seeded-random in
 - Blender 4.3.2 produced a 403,120-byte GLB, with identical SHA-256 on consecutive exports. TypeScript and the Vite production build passed. Vite reports large JavaScript chunks for the chart and 3D libraries.
 - Phase 1 checks passed **48/48**. Chromium Playwright checks passed **4/4**, covering the production asset and view controls, synthetic playback and isolation, the mobile layout and the no-WebGL fallback.
 - Browser evidence includes the desktop cutaway, transparent view, cross-section and mobile cutaway. Chromium 156 headless with SwiftShader recorded **3.1 rendered FPS** at a 1440×940 desktop viewport and **11.8 rendered FPS** at a 390×844 emulated mobile viewport. Playback used backing buffers of 658×241 and 222×134, respectively. This Cloud run did not have a hardware GPU or a physical mobile device. Paused inspection renders at the regular resolution.
+
+## Day 1 · Iteration 2 · Spatial lab
+
+From the extracted project root with Node 24, run these commands.
+
+```sh
+npm --prefix web ci
+npm --prefix web run dev
+```
+
+Open http://localhost:5173/simulation-lab/spatial on that computer. Use the port Vite prints if 5173 is taken. No Blender installation is needed for playback. Replay opens the original inspector.
+
+1. The lab initially shows the 180-minute restriction. Press Reset, select 240× and Play for a one-minute tour. Pause and step through a minute at a time. Select Cooling & pooling for unfrozen liquid or Heating unavailable to examine a failed intervention.
+2. Drag the station slider, click the elevation strip or the distance chart, or jump to peak occupancy. Switch History to open area and click the plot to seek. The distance button switches the station readout to feet. The chart remains in SI.
+3. Choose Gas temperature or Pressure. Rotate the cutaway, then switch to Cross-section. On slower hardware select Low for scalar slices and fewer particles. Missing values are unavailable.
+4. Open Advanced configuration. Export JSON first. Change one input and leave the field, or edit the entire JSON. Valid edits rerun after 200 ms. Use Run Simulation to repeat, Import JSON to reload, or Reset to Defaults. Import only your own synthetic data. Inputs remain in browser memory until reload.
+5. For methods, input units, limitations and measured results see [ENGINEERING.md](ENGINEERING.md).
+
+### Reproduce the verification
+
+From the project root, with Python available, run the following. The Playwright install downloads Chromium on your laptop.
+
+```sh
+python tools/check.py
+cd web
+npx playwright install chromium
+npm run build
+npm run test:e2e
+npm run preview -- --host 127.0.0.1 --port 5175 --strictPort
+```
+
+Leave preview running. In another terminal at the project root, run the following. Keep the laptop powered and close other GPU-intensive apps. The second command saves PNGs and benchmark.json under web/test-results/spatial. Inspect the renderer string before comparing frame rates. The final optional command requires ffmpeg on PATH.
+
+```sh
+cd web
+node tests/capture.mjs
+node tests/record.mjs
+```
+
+Stop the local server with Ctrl+C. No preview service, cloud account, or backend connection is required.
+
+## Day 2 · Iteration 2.1
+
+Open [the landfill](http://localhost:5173/simulation-lab/landfill) using the same development server. See [the site runbook](LANDFILL.md) for visual acceptance, synthetic mapping boundaries and benchmark commands.
+
+## Day 2 · Iteration 2.2
+
+See [the network inspection guide](NETWORK.md) for the current landfill, synchronized Day 1 inspection, synthetic provider fields, portable build and reproduction commands. The older 2.1 note describes the previous site.

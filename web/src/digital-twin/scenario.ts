@@ -1,4 +1,4 @@
-import facility from '../../../physics/network/facility.synthetic.json';
+import facility from '../../../physics/network/facility.synthetic.json' with { type: 'json' };
 
 export interface PipeAsset {
   id: string;

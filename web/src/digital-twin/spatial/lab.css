@@ -1,0 +1,19 @@
+.sp-row,.sp-edit { display:flex; flex-wrap:wrap; gap:8px; padding:10px; align-items:center }
+.sp-row input[type=range] {flex:1;min-width:80px;accent-color:#64c8ec}
+.spatial :is(select,button,input,textarea) {padding:6px 9px;font-size:13px;max-width:100%}
+.spatial button[aria-pressed=true]{background:#214668;border-color:#3d77a0}
+.sp-config {margin-bottom:12px;color:#bfd3e5}
+.sp-config summary {cursor:pointer}
+.sp-edit>div {flex:1;min-width:min(300px,100%)}
+.sp-edit textarea {width:100%;height:260px;font:12px monospace}
+.sp-fields {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sp-fields label {display:grid;min-width:0}
+.sp-chart {background:#151f2b;border:1px solid #304153}
+.sp-ramp {display:inline-block;width:70px;height:8px;background:linear-gradient(90deg,#4149b6,#22cfce,#ffe597)}
+.sp-profile {display:flex;align-items:end;padding:0 14px 8px;gap:0}
+.spatial .sp-profile button {flex:1;min-width:0;border:0;border-radius:0;padding:0}
+.spatial .sp-alert {color:#ffbd82;border-color:#855e39}
+.spatial .wg-readings div {padding:5px 0}
+.spatial .wg-stage-legend {max-width:90%}
+.spatial .wg-heading select {max-width:46%}
+@media(max-width:680px){.spatial .wg-stage-legend{font-size:10px}.host-status{display:none}.host-bar nav{margin-left:auto}}

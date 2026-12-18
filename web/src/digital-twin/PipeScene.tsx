@@ -1,3 +1,4 @@
+import {Interior,type InteriorProps} from './spatial/Interior'
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei';
@@ -18,6 +19,7 @@ export interface FrameStats {
 }
 
 interface SceneProps {
+  spatial?:InteriorProps;
   asset: PipeAsset;
   frame: PipeFrame;
   time: number;
@@ -60,7 +62,7 @@ function meshFor(scene: GLTF['scene'], name: string) {
   return found;
 }
 
-function PipeHardware({ view, overlay, frame }: Pick<SceneProps, 'view' | 'overlay' | 'frame'>) {
+function PipeHardware({ view, overlay, frame, asset }: Pick<SceneProps, 'view' | 'overlay' | 'frame' | 'asset'>) {
   const { scene } = useGLTF(modelUrl);
   const parts = useMemo(() => {
     const copy = scene.clone();
@@ -76,6 +78,20 @@ function PipeHardware({ view, overlay, frame }: Pick<SceneProps, 'view' | 'overl
       }
       object.material = material;
     });
+    const outer=.1*asset.outerDiameterM/asset.innerDiameterM
+    const originalShells=['FullShell','CutawayShell','Inlet','Outlet']
+    for(const name of originalShells){
+      const mesh=meshFor(copy,name)
+      mesh.geometry=mesh.geometry.clone()
+      const p=mesh.geometry.attributes.position
+      for(let i=0;i<p.count;i++){
+        const r=Math.hypot(p.getY(i),p.getZ(i))
+        const factor=(.1+(r-.1)*(outer-.1)/.01)/r
+        p.setY(i,p.getY(i)*factor)
+        p.setZ(i,p.getZ(i)*factor)
+      }
+      mesh.geometry.computeVertexNormals()
+    }
     const fasteners = copy.children.filter((object): object is Mesh =>
       object instanceof Mesh && object.name.startsWith('Fastener_'));
     if (fasteners.length) {
@@ -95,10 +111,11 @@ function PipeHardware({ view, overlay, frame }: Pick<SceneProps, 'view' | 'overl
     const cut = meshFor(copy, 'CutawayShell');
     cut.material = (cut.material as MeshStandardMaterial).clone();
     applyGrain(cut.material as MeshStandardMaterial, .17);
-    return { copy, full, cut, materials };
-  }, [scene]);
+    return { copy, full, cut, materials, originalShells };
+  }, [scene,asset.innerDiameterM,asset.outerDiameterM]);
 
   useEffect(() => () => {
+    parts.originalShells.forEach(name=>meshFor(parts.copy,name).geometry.dispose());
     parts.copy.traverse((object) => { if (object instanceof InstancedMesh) object.dispose(); });
     for (const material of parts.materials.values()) material.dispose();
     (parts.full.material as MeshStandardMaterial).dispose();
@@ -436,10 +453,10 @@ export function supportsWebGL() {
   }
 }
 
-export function PipeScene({ asset, frame, time, view, overlay, playing, onReady, onRenderFrame }: SceneProps) {
+export function PipeScene({ spatial, asset, frame, time, view, overlay, playing, onReady, onRenderFrame }: SceneProps) {
   const [webgl] = useState(supportsWebGL);
   const [software, setSoftware] = useState(false);
-  const radius = asset.innerDiameterM / 2;
+  const radius = spatial ? .1 : asset.innerDiameterM / 2;
   const section = view === 'cross-section';
   const slope = Math.abs((asset.profileM[1][1] - asset.profileM[0][1]) / (asset.profileM[1][0] - asset.profileM[0][0]));
   if (!webgl) return <p className="wg-render-message" role="status">WebGL 2 is unavailable. Readings and playback remain available.</p>;
@@ -458,12 +475,14 @@ export function PipeScene({ asset, frame, time, view, overlay, playing, onReady,
           <Lightformer intensity={3.2} position={[1.4, .65, -.55]} rotation={[0, Math.PI / 1.8, 0]} scale={[2, .48, 1]} color="#ffead6" />
           <Lightformer intensity={.75} position={[0, -.75, 1]} rotation={[.7, 0, 0]} scale={[2.6, 1.6, 1]} color="#73a4c3" />
         </Environment>
-        {section ? <CrossRing inner={radius} outer={asset.outerDiameterM / 2} />
-          : <PipeHardware view={view} overlay={overlay} frame={frame} />}
+        {section ? <CrossRing inner={radius} outer={spatial ? .1*asset.outerDiameterM/asset.innerDiameterM : asset.outerDiameterM / 2} />
+          : <PipeHardware asset={asset} view={view} overlay={overlay} frame={frame} />}
+        {spatial ? <Interior {...spatial} section={section}/> : <>
         <Ice mass={frame.iceMassKg} radius={radius} section={section} highlight={overlay === 'ice'} />
         <Condensate depth={frame.observation.pool_depth_m} radius={radius} slope={slope} time={time} section={section} />
         {!section && <Tracers flow={frame.observation.dry_flow_actual_m3h} ice={frame.iceMassKg}
           radius={radius} time={time} highlight={overlay === 'flow'} />}
+        </>}
         <RenderStats onReady={onReady} onRenderFrame={onRenderFrame} />
       </Suspense>
       <CameraRig asset={asset} view={view} />

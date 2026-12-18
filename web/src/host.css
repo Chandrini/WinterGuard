@@ -14,3 +14,4 @@ body { margin: 0; font: 14px/1.4 var(--font); background: var(--bg); color: var(
   .host-bar nav a { padding: 14px 8px 11px; font-size: 12px; }
   .host-status { font-size: 10px; }
 }
+.host-bar nav a:not([aria-current]) {border-color:transparent;color:var(--muted)}
