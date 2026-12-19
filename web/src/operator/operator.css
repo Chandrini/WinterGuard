@@ -71,9 +71,9 @@ label { display:flex; flex-direction:column; gap:5px; font-weight:500; font-size
 
 /* pipe details */
 .sitepage { min-height:100vh; display:grid; place-items:center; padding:36px 24px; }
-.site { width:min(1040px,100%); display:grid; grid-template-columns:1.25fr 1fr; gap:40px; padding:32px 34px; }
-.site > div { display:flex; flex-direction:column; gap:14px; }
-.site h2 { font-size:1.7rem; }
+.sitepage .site { width:min(1040px,100%); display:grid; grid-template-columns:1.25fr 1fr; gap:40px; padding:32px 34px; }
+.sitepage .site > div { display:flex; flex-direction:column; gap:14px; }
+.sitepage .site h2 { font-size:1.7rem; }
 .choice > span { font-weight:500; font-size:.92rem; color:#c3cde0; display:block; margin-bottom:5px; }
 .choice > div { display:flex; gap:6px; }
 .choice button { flex:1; font-family:var(--mono); font-size:.9rem; }
@@ -93,7 +93,7 @@ figcaption strong { display:block; color:var(--text); font-size:1rem; margin-bot
 @media (max-width:800px) {
   .topbar, .foot { padding-left:16px; padding-right:16px; }
   .hero { padding:28px 16px; }
-  .site { grid-template-columns:1fr; }
+  .sitepage .site { grid-template-columns:1fr; }
   .locate { height:auto; display:flex; flex-direction:column; }
   .globe { position:relative; left:0; height:55vh; }
   .side { position:relative; top:0; left:0; bottom:0; width:auto; margin:10px; }
@@ -203,7 +203,7 @@ select:focus-visible, a:focus-visible { outline:2px solid var(--warn); }
   .monitor .synthetic { font-size:11px; }
   .monitor .summary div, .monitor .summary span { font-size:12px; }
   .sitepage { padding:16px 10px; }
-  .site { padding:18px 12px; grid-template-columns:minmax(0,1fr); }
+  .sitepage .site { padding:18px 12px; grid-template-columns:minmax(0,1fr); }
   .choice button { font-size:12px; padding:8px 2px; }
   .pair { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
   .pair label { font-size:13px; }
@@ -292,3 +292,19 @@ select:focus-visible, a:focus-visible { outline:2px solid var(--warn); }
   .metrics { display:contents; }
   .gas-numbers>div { padding-left:8px; }
 }
+
+.twin-context { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px; padding:10px 14px; background:var(--panel); border-left:3px solid var(--blue); overflow-wrap:anywhere; }
+.twin-context b { font-size:13px; color:var(--blue); }
+.twin-context span { font:13px var(--mono); }
+.twin-context small { margin-left:auto; }
+.monitor .case-simulation { color:var(--blue); border-color:#45658b; }
+.embedded-twin { width:100%; min-width:0; overflow:auto; border:1px solid var(--line); border-radius:4px; }
+.embedded-twin .site { width:100%; }
+@media (max-width:850px) {
+  .twin-context small { width:100%; }
+  .workspace:has(.twin-context) .inspect { grid-row:auto; }
+  .rail.opened { max-height:calc(100dvh - 58px); overflow-y:auto; }
+}
+
+.twin-slot { min-width:0; }
+.twin-slot[hidden], .parked-preview[hidden] { display:none; }

@@ -53,3 +53,17 @@ The production build passed with the prior chunk-size warning. The first browser
 methane selector; after scoping it to the gas panel all three operator checks passed on Chromium.
 Desktop, mobile, selection retention, review updates and no-WebGL fallback exercised. No backend edits.
 Desktop overview evidence is outside Git. Next: coordinate live data and Lab selection with the team.
+
+
+## P0 incident-to-twin preparation · winterguard-dashboard · 2635d58
+
+Operator-only host changes in Dashboard.tsx, twinContext.ts, operator.css and operator.spec.ts.
+Compared DigitalTwinProps at 332cf3f read-only. The host carries synthetic facility, asset, incident,
+optional scenario and elapsed simulation seconds. Standalone links carry context but do not auto-focus.
+Returning to a case restores its original selection and local draft. Human sign-off remains unavailable.
+Initial repeat visits lost the legacy label. Keeping the read-only preview mounted after first use
+fixed the issue. Production build passed (chunk warnings); all four operator checks passed with
+software WebGL, desktop/mobile, fallback and context mapping. No test against a merged renderer.
+Sharan handoff: confirm facility IDs, incident/asset and scenario mapping, elapsed-time origin,
+provider/session and authenticated evidence, freshness, acknowledgement and sign-off APIs.
+Do not infer a live site from onboarding. No backend writes, renderer changes, merge or push.

@@ -1,11 +1,46 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useState, type ReactNode, type ComponentType } from 'react';
 import { Activity, Bell, BriefcaseBusiness, Box, ChevronRight, CircleAlert, ExternalLink,
   History, LayoutDashboard, LogOut, Menu, Snowflake, X } from 'lucide-react';
 import { assets } from '../landfill/site';
 import replay from './replay.json';
 
 const Metrics = lazy(() => import('./Metrics'));
-const Viewport = lazy(() => import('./FacilityViewport'));
+import { contextFor, labLink, replayFacility, selectionProps, type EmbeddedProps, type TwinContext } from './twinContext';
+import type { Asset } from '../landfill/site';
+
+type Launch = {context:TwinContext; originTab:number; originalAsset:string; filter:string};
+type HostProps = {
+  active:boolean;
+  context:TwinContext; selected:Asset; onPick:(id:string)=>void; intro:boolean;
+  onReady:()=>void; onReturn:()=>void; incident:boolean;
+};
+
+// CHANDRINI / NEXT AGENT: 2.3C exports DigitalTwin from the barrel. The older
+// dashboard bundle lacks this export; keep its read-only preview until integration.
+const TwinModule = lazy(async () => {
+  const module = await import('../digital-twin');
+  const Twin: ComponentType<EmbeddedProps> | undefined = Reflect.get(module, 'DigitalTwin');
+  if (Twin) {
+    return {default: function Integrated({active, context, selected, onPick, onReturn}:HostProps) {
+      if (!active) return null;
+      const props = selectionProps(context);
+      if (context.facilityId !== replayFacility || !selected.backendId) {
+        return <p role="status">No approved twin mapping for this facility or asset.</p>;
+      }
+      if (context.scenarioId && !props.scenario) return <p role="status">Scenario mapping unavailable.</p>;
+      return <div className="embedded-twin">
+        <Twin {...props} selectedAssetId={selected.id} onAssetSelect={onPick}
+          onNavigate={(_, id) => { if (!id || id === context.incidentId) onReturn(); }} />
+      </div>;
+    }};
+  }
+  const {default: Viewport} = await import('./FacilityViewport');
+  return {default: function Preview({active, selected, onPick, intro, onReady, incident}:HostProps) {
+    return <section hidden={!active} className={active ? 'scene' : 'parked-preview'} aria-label="3D facility">
+      <Viewport selected={selected} onPick={onPick} intro={intro} onReady={onReady} incident={incident}/>
+    </section>;
+  }};
+});
 const tabs = ['Overview', 'My workstation', 'Alerts', 'Active incidents', 'Recovery monitor', 'Incident history'];
 const icons = [LayoutDashboard, BriefcaseBusiness, Bell, CircleAlert, Activity, History];
 const example = replay.reviewExample;
@@ -45,7 +80,11 @@ type Props = {
 export default function Dashboard({ inputs, operator, exit }: Props) {
   const [tab, setTab] = useState(0);
   const [menu, setMenu] = useState(false);
-  const [simulation, setSimulation] = useState(false);
+  const [launch, setLaunch] = useState<Launch>();
+  const simulation = !!launch;
+  const [visitedTwin, setVisitedTwin] = useState(false);
+  const [caseId, setCaseId] = useState<string>();
+  const [drafts, setDrafts] = useState<Record<string,string>>({});
   const [intro, setIntro] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [assetId, pick] = useState('header');
   const [acked, setAcked] = useState<string[]>([]);
@@ -55,7 +94,14 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
   const selected = assets.find(a => a.id === assetId)!;
   const role = replay.assignments.find(r => r.subject === operator)!;
   const registry = replay.registry[assetId as keyof typeof replay.registry];
-  const incident = replay.alerts.find(item => item.asset === assetId);
+  const incident = replay.alerts.find(item => item.asset === assetId && item.id === caseId)
+    ?? replay.alerts.find(item => item.asset === assetId);
+  const currentContext = contextFor(replayFacility, assetId, incident);
+  function selectAsset(id:string) {
+    if (!assets.some(asset => asset.id === id)) return;
+    setCaseId(undefined);
+    pick(id);
+  }
   const unread = replay.alerts.filter(item => !acked.includes(item.id)).length;
   const samples = replay.history.filter(s => s.asset === assetId);
   const isExample = assetId === 'header' && review;
@@ -75,7 +121,7 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
     setMenu(false);
     setFilter('All');
     setTab(index);
-    setSimulation(false);
+    setLaunch(undefined);
     if (index === 1) {
       const first = replay.alerts.find(item => item.owner === operator);
       if (first) pick(first.asset);
@@ -83,20 +129,39 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
     if (index === 4 && !incident) pick('header');
     window.scrollTo(0, 0);
   };
+  function returnFromTwin() {
+    if (!launch) return;
+    setTab(launch.originTab);
+    setFilter(launch.filter);
+    if (launch.originTab !== 0) {
+      pick(launch.originalAsset);
+      setCaseId(launch.context.incidentId);
+    }
+    setMenu(false);
+    setLaunch(undefined);
+    window.scrollTo(0, 0);
+  }
   function toggleSimulation() {
-    go(0);
-    setSimulation(!simulation);
+    if (launch) return returnFromTwin();
+    setVisitedTwin(true);
+    setLaunch({context:currentContext, originTab:tab, originalAsset:assetId, filter});
+    setTab(0);
+    setMenu(false);
+    window.scrollTo(0, 0);
   }
   const simulationToggle = <button className="sim-toggle" aria-pressed={simulation} onClick={toggleSimulation}>
     {simulation ? <LayoutDashboard size={18}/> : <Box size={18}/>}
-    {simulation ? 'Back to Dashboard' : 'View Simulation'}
+    {!launch ? 'View Simulation' : launch.originTab === 3 ? 'Back to Incident' :
+      launch.originTab === 4 ? 'Back to Recovery' : 'Back to Dashboard'}
   </button>;
   function openCase(id: string) {
-    pick(id);
+    const item = replay.alerts.find(alert => alert.id === id);
+    if (!item) return;
+    pick(item.asset);
+    setCaseId(item.id);
     go(3);
   }
-  const link = (assetId === 'branch-a' ? '/simulation-lab' : '/simulation-lab/landfill') +
-    `?asset=${encodeURIComponent(assetId)}${incident ? '&incident=' + incident.id : ''}`;
+  const link = labLink(currentContext);
   const queue = <section className="queue">
     <div className="section-head"><h2>{tab === 1 ? 'Assigned to me' : tab === 2 ? 'Alert outbox' : tab === 0 ? 'Notifications' : 'Active incidents'}</h2>
       {tab === 0 ? <button onClick={() => go(3)}>View all <ChevronRight size={15}/></button> : tab !== 1 &&
@@ -105,7 +170,7 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
         </select>}
     </div>
     {!scoped.length && <p>No matching incidents.</p>}
-    {scoped.map(item => <button className="case-row" key={item.id} aria-pressed={item.asset === assetId} onClick={() => openCase(item.asset)}>
+    {scoped.map(item => <button className="case-row" key={item.id} aria-pressed={item.asset === assetId} onClick={() => openCase(item.id)}>
       <CircleAlert size={17}/><span><b>{titles[item.sensor]}</b>
         <small>{item.id} · {item.owner} · {item.sectors.join(' + ')}</small>
         {tab === 2 && <small>Local outbox: {item.recipients.join(', ')}</small>}
@@ -114,7 +179,7 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
   </section>;
   const inspector = <aside className="inspect">
     <div className="eyebrow">Asset inspector</div>
-    <select aria-label="Selected asset" value={assetId} onChange={e => pick(e.target.value)}>
+    <select aria-label="Selected asset" value={assetId} onChange={e => selectAsset(e.target.value)}>
       {assets.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
     </select>
     <p className="mono">{assetId} · {selected.system}</p>
@@ -129,14 +194,15 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
     <small>{observation ? 'Separate contract example · ' + observation.run_id : 'Operations replay'}<br/>
       {observed ? observed.replace('T', ' ').replace('Z',' UTC') : 'No observation'}
     </small>
-    {incident && <button className="primary wide" onClick={() => openCase(incident.asset)}>Inspect {incident.id} <ChevronRight size={16}/></button>}
-    <a href={link} target="_blank" rel="noopener noreferrer">Open in Digital Twin <ExternalLink size={14}/></a>
+    {incident && <button className="primary wide" onClick={() => openCase(incident.id)}>Inspect {incident.id} <ChevronRight size={16}/></button>}
+    {selected.backendId && <a href={link} target="_blank" rel="noopener noreferrer">Open in Digital Twin <ExternalLink size={14}/></a>}
     <small>Separate synthetic lab. Select the asset there; automatic focus is not connected.</small>
   </aside>;
   const record = incident && <section className="record">
     <div className="eyebrow">{incident.id} · {state(incident.id).replaceAll('_',' ')}</div>
     <h2>{titles[incident.sensor]}</h2>
     <p>{nameOf(assetId)} · {incident.owner} · {time(incident.at)} UTC</p>
+    <button className="case-simulation" onClick={toggleSimulation}><Box size={16}/>Inspect {assetId} in simulation</button>
     <p>Lead sector {registry.lead}. Affected: {incident.sectors.join(', ')}. Acknowledgement is not resolution.</p>
     {!acked.includes(incident.id) && (assigned(incident.id) ?
       <button className="primary" onClick={() => setAcked([...acked,incident.id])}>Acknowledge locally</button> :
@@ -148,9 +214,10 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
       if (!note) return;
       const line = `${new Date().toISOString()} · ${operator} · ${note}`;
       setNotes({...notes, [incident.id]: [...(notes[incident.id] || []), line]});
-      event.currentTarget.reset();
+      setDrafts({...drafts, [incident.id]:''});
     }} key={incident.id}>
-      <label>Local inspection or maintenance note<input name="finding" maxLength={300} required /></label>
+      <label>Local inspection or maintenance note<input name="finding" maxLength={300} required
+        value={drafts[incident.id] ?? ''} onChange={e => setDrafts({...drafts,[incident.id]:e.target.value})} /></label>
       <button>Record note</button>
     </form>}
     {tab !== 4 && <button onClick={() => go(4)}>Review recovery evidence</button>}
@@ -162,7 +229,7 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
           <p>Load the separate precomputed Phase 1 inspection and synchronized samples. This does not evaluate your notes.</p>
           <button onClick={() => setReview(true)}>Replay synthetic review</button>
         </> : <p>Awaiting lead acknowledgement and inspection evidence.</p>}
-      <p>Human sign-off is unavailable in this demo. No closure API.</p>
+      <p>Fresh readings and human confirmation are required. This replay cannot verify freshness or close incidents.</p>
     </>}
   </section>;
   return <div className="monitor" onKeyDown={e => { if (e.key === 'Escape') setMenu(false); }}>
@@ -196,15 +263,21 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
       <div className="compact-toggle">{simulationToggle}</div>
       <div className={tab === 0 && !simulation ? 'workspace overview-grid' : 'workspace'}>
         <div className="panels">
+          {launch && <div className="twin-context" role="status">
+            <b>Simulation only · {launch.context.facilityId}</b>
+            <span>{launch.context.incidentId ?? 'Asset inspection'} · {launch.context.assetId}</span>
+            <small>No live readings or operational writes</small>
+          </div>}
+          {/* Keep the on-demand legacy preview stable across visits. A full 2.3C run unmounts on exit. */}
+          {visitedTwin && <div hidden={!simulation} className="twin-slot">
+            <SceneBoundary><Suspense fallback={<div className="fallback">Loading terrain…</div>}>
+              <TwinModule active={simulation} context={launch?.context ?? currentContext}
+                selected={selected} onPick={selectAsset} onReturn={returnFromTwin}
+                intro={intro && launch?.originTab === 0} onReady={() => setIntro(false)} incident={!!incident}/>
+            </Suspense></SceneBoundary>
+          </div>}
           {tab === 0 ? <>
-            {simulation ? <section className="scene" aria-label="3D facility">
-              {/* CHANDRINI / NEXT AGENT: Integrate the 3D pipeline here, at the Viewport mount below.
-                  Keep this behind View Simulation. Use the selected canonical asset ID and onPick;
-                  never write scenario results into monitoring, incident or recovery state. */}
-              <SceneBoundary><Suspense fallback={<div className="fallback">Loading terrain…</div>}>
-                <Viewport selected={selected} onPick={pick} intro={intro} onReady={() => setIntro(false)} incident={!!incident}/>
-              </Suspense></SceneBoundary>
-            </section> : <Suspense fallback={<p role="status">Loading metrics…</p>}>
+            {launch ? null : <Suspense fallback={<p role="status">Loading metrics…</p>}>
               <Metrics review={review} go={go} acked={acked} />
             </Suspense>}
             <div className="below">{queue}<section className="weather"><h2>Weather & exposure</h2>

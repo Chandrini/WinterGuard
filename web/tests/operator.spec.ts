@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
+import { contextFor, labLink, selectionProps } from '../src/operator/twinContext';
 
 const evidence = process.env.WG_EVIDENCE;
 async function onboard(page: Page) {
@@ -46,7 +47,7 @@ for (const mobile of [false, true]) {
     await selector.selectOption('branch-a');
     await expect(page.locator('.inspect')).toContainText('45 %');
     await page.getByLabel('Focus asset').click();
-    await expect(page.locator('.inspect a')).toHaveAttribute('href','/simulation-lab?asset=branch-a');
+    await expect(page.locator('.inspect a')).toHaveAttribute('href','/simulation-lab?facility=demo-landfill&asset=branch-a');
     await page.getByRole('button', {name:'Back to Dashboard'}).click();
     await expect(page.locator('.scene')).toHaveCount(0);
     await expect(page.getByText('Asset inspector · Branch A')).toBeVisible();
@@ -59,6 +60,13 @@ for (const mobile of [false, true]) {
     await page.getByText('Header pressure change').first().click();
     await page.getByText('Acknowledge locally').click();
     await page.getByLabel('Local inspection or maintenance note').fill('Synthetic inspection');
+    await page.getByRole('button', {name:'Inspect header in simulation'}).click();
+    await expect(page.locator('.twin-context')).toContainText('case-1 · header');
+    await expect(page.locator('.callout')).toContainText('Gas header', {timeout:20000});
+    await selector.selectOption('branch-b');
+    await page.getByRole('button', {name:'Back to Incident'}).click();
+    await expect(selector).toHaveValue('header');
+    await expect(page.getByLabel('Local inspection or maintenance note')).toHaveValue('Synthetic inspection');
     await page.getByText('Record note').click();
     await page.getByText('Review recovery evidence').click();
     await page.getByText('Replay synthetic review').click();
@@ -66,7 +74,10 @@ for (const mobile of [false, true]) {
     await expect(page.locator('.record')).toContainText('Human verification pending');
     await expect(page.locator('.inspect')).toContainText('-300 Pa');
     await page.getByRole('button', {name:'View Simulation'}).click();
-    await page.getByRole('button', {name:'Back to Dashboard'}).click();
+    await page.getByRole('button', {name:'Back to Recovery'}).click();
+    await expect(page.locator('.record')).toContainText('Human verification pending');
+    if (mobile) await page.getByRole('button', {name:'Menu'}).click();
+    await page.getByRole('button', {name:'Overview'}).click();
     await expect(page.locator('.sector-panel')).toContainText('33.3%');
     await expect(page.locator('.pressure-panel')).toContainText('-300');
   });
@@ -83,4 +94,18 @@ test('monitoring without WebGL', async ({page}) => {
   await expect(page.getByText('3D view unavailable')).toBeVisible();
   await page.getByLabel('Selected asset').selectOption('trap-a');
   await expect(page.locator('.inspect')).toContainText('OFF');
+});
+
+test('incident selection uses simulation-relative seconds, preserves zero and rejects cross-asset IDs', () => {
+  const item = {asset:'header', id:'case-1', scenarioId:'Cold snap', simulationTimestampS:0};
+  const context = contextFor('demo-landfill', 'header', item);
+  expect(selectionProps(context)).toEqual({
+    selectedAssetId:'header', selectedIncidentId:'case-1', scenario:'Cold snap',
+    playback:{timestampS:0, playing:false, speed:240}
+  });
+  expect(labLink(context)).toContain('incident=case-1&scenario=Cold+snap&timestampS=0');
+  expect(() => contextFor('demo-landfill', 'branch-b', item)).toThrow();
+  const unbound = contextFor('demo-landfill', 'header', {asset:'header', id:'case-1'});
+  expect(selectionProps(unbound)).not.toHaveProperty('playback');
+  expect(selectionProps({...context,scenarioId:'unknown'})).not.toHaveProperty('scenario');
 });
