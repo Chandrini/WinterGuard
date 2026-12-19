@@ -36,3 +36,16 @@ Frontend role. Local working changes on approved Vector d764ce8865cd86a492b2a078
 - Production build passed with large-chunk warnings. Phase 1 passed 48/48. All nine digests, three image dimensions and six GLB component checks passed. The full Playwright run passed 18/20 initially. The site and standalone pipe initially timed out at first WebGL readiness. Both passed on targeted rerun after explicit resource waits. The earlier spatial test exceeded the original 45 s total under load even after solving. It now waits for matching worker results and uses the same 120 s test budget as network inspection.
 - Chromium SwiftShader recordings and paired 10 s measurements are under /workspace/vector23. Main-scene FPS was 0.80 to 0.70 desktop and 1.40 to 1.20 narrow. Hardware-only verification rejected the cloud software renderer. Local acceptance still needs a GPU laptop and human visual review. Extract the portable ZIP and run node preview-local.mjs. Revert by using the 2.2 baseline in a separate checkout. Hold 2.3C and operator / 2.4 integration for review and approved topology mappings.
 - Final rerun passed all seven targeted cases, covering both initial failures. All 20 unique cases passed across runs. Two additional sequential spatial repetitions passed in 33.4 and 37.3 seconds. The extracted portable build served four routes and 21 files byte-for-byte.
+
+## 2.3C Windows preview checkpoint
+
+The checkpoint includes the 2.3B runnable frontend and the additive Vector
+2.3C.1 package at 9fff4f8. It adds Windows preview instructions in
+web/CHECKPOINT.md. Browser rendering still uses 2.3B. Phase 5 was exercised in
+its separate backend tree. No application wiring or engineering data changed.
+
+Verified 48 Phase 1 tests, 20 Chromium regression tests, the production build,
+all 2.3C.1 manifest checksums and the 2.3B asset audit. The separate Phase 5
+demo reported matching replay and an intact audit. Hardware and Windows browser
+acceptance remain for local review. The prior 2.3B branch remains a rollback
+point for previewing the same renderer without the 2.3C.1 asset package.
