@@ -75,3 +75,9 @@
 }
 .net-legend button{pointer-events:auto}
 .net-legend{max-width:96%}
+.site .site-tools .preview-toggle,.site.concept .site-tools button{display:block}
+.site.concept .site-tools strong{font-size:13px;color:var(--amber)}
+.site.concept .site-stage{height:clamp(270px,calc(100dvh - 250px),54vw)}
+.site.concept .site-readout{color:var(--muted)}
+.site.concept .site-readout strong{color:var(--text)}
+.site .site-tools .host-return{display:block}

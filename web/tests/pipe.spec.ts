@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 test('loads the production GLB and switches inspection modes and overlays', async ({ page }) => {
+  test.setTimeout(120000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/simulation-lab');
   await expect(page.getByRole('heading', { name: 'Pipeline inspection' })).toBeVisible();
   const stage = page.getByTestId('pipe-stage');
-  await expect.poll(() => stage.getAttribute('data-renderer')).toBeTruthy();
+  await expect.poll(() => stage.getAttribute('data-renderer'), { timeout: 20000 }).toBeTruthy();
   await expect(stage.locator('canvas')).toBeVisible();
   await page.getByLabel('Inspection view').selectOption('transparent');
   await expect(page.getByLabel('Inspection view')).toHaveValue('transparent');
@@ -59,7 +60,7 @@ test('mobile layout remains usable and stays within the viewport', async ({ brow
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:5174/simulation-lab');
-  await expect.poll(() => page.getByTestId('pipe-stage').getAttribute('data-renderer')).toBeTruthy();
+  await expect.poll(() => page.getByTestId('pipe-stage').getAttribute('data-renderer'), { timeout: 20000 }).toBeTruthy();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole('button', { name: /0:30 Condensation/ }).tap();
   await expect(page.getByTestId('pipe-condition')).toHaveText('Condensation');

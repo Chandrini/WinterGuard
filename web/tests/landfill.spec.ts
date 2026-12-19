@@ -28,7 +28,11 @@ test('select geometry, orbit, zoom, focus, change section and return to standalo
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-  await page.goto('/simulation-lab/landfill')
+  await page.goto('/simulation-lab/landfill?verify=1')
+  await page.waitForFunction(()=>{
+    const roots=document.querySelector('canvas')?.dataset.roots
+    return roots?.includes('spruce-atlas.png')&&roots.match(/=vector/g)?.length===7
+  })
   const tank=page.locator('[data-anchor="lt-01"]')
   await expect.poll(()=>tank.evaluate(e=>e.style.left)).toBeTruthy()
   const canvas=page.locator('canvas')

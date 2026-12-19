@@ -1,3 +1,4 @@
+import {displayRoute} from './layout'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -56,6 +57,7 @@ export function build(a:Asset, fittingsOnly=false){
       if(!(segment instanceof T.LineCurve3))return
       const prev=segment.v1,to=segment.v2,d=to.clone().sub(prev).normalize()
       const len=prev.distanceTo(to)
+      if(len<.28||a.id==='lr-01'&&Math.abs(d.x)>.99&&prev.y<2)return
       const n=Math.ceil(len/3.8)
       for(let j=0;j<n;j++)flange(prev.clone().lerp(to,(j+.5)/n),d,r)
       if(a.id==='ld-01'){
@@ -66,8 +68,13 @@ export function build(a:Asset, fittingsOnly=false){
         }
       }
     })
+    if(a.id==='ls-02'||a.id==='lr-01'){
+      const p=path.getPoint(a.id==='ls-02'?1:0)
+      const axis=a.id==='ls-02'?new T.Vector3(1,0,0):up
+      rod(p.clone().addScaledVector(axis,-.025).toArray(),p.clone().addScaledVector(axis,.035).toArray(),.183,steel)
+    }
     const length=path.getLength()
-    if(!fittingsOnly)part(new T.TubeGeometry(path,Math.ceil(length*9),r,24),a.system==='Leachate'?orange:black)
+    if(!fittingsOnly)part(new T.TubeGeometry(path,Math.ceil(length*(a.id==='lr-01'?32:9)),r,24),a.system==='Leachate'?orange:black)
     for(let s=.14;!fittingsOnly&&s<length;s+=.75){
       const p=path.getPointAt(s/length),d=path.getTangentAt(s/length)
       rod(p.toArray(),p.addScaledVector(d,.026).toArray(),r*1.014,a.system==='Leachate'?yellow:0x298aa2)
@@ -211,15 +218,16 @@ export function build(a:Asset, fittingsOnly=false){
 
 export function pipePath(a:Asset){
     const group={position:V(a.position)}
-    const points=a.route!.map(p=>V(p).sub(group.position))
+    const points=displayRoute(a).map(p=>V(p).sub(group.position))
     const path=new T.CurvePath<T.Vector3>()
     let prev=points[0]
     for(let i=1;i<points.length;i++){
       const end=points[i],next=points[i+1],d=end.clone().sub(prev).normalize()
-      const to=next?end.clone().addScaledVector(d,-.35):end
+      const trim=a.id==='lr-01'&&i===1?.11:.35
+      const to=next?end.clone().addScaledVector(d,-trim):end
       path.add(new T.LineCurve3(prev,to))
       if(next){
-        prev=end.clone().lerp(next,.35/end.distanceTo(next))
+        prev=end.clone().lerp(next,trim/end.distanceTo(next))
         path.add(new T.QuadraticBezierCurve3(to,end,prev))
       }
     }

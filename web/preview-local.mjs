@@ -13,7 +13,7 @@ const server=createServer(async(req,res)=>{
   const path=req.url.split('?')[0]
   const file=pages.includes(path)?'/index.html':path
   if(req.headers.host!==host+':'+port || req.method!=='GET' ||
-     !/^\/(?:index\.html|(?:assets|models|site)\/[A-Za-z0-9_-]+\.(?:js|css|png|jpg|glb))$/.test(file)){
+     !/^\/(?:index\.html|(?:assets(?:\/vector-2\.3a)?|models|site)\/[A-Za-z0-9_-]+\.(?:js|css|png|jpg|glb))$/.test(file)){
     res.writeHead(404).end()
     return
   }

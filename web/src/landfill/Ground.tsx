@@ -1,6 +1,6 @@
 import {useMemo,useLayoutEffect} from 'react'
 import {useThree} from '@react-three/fiber'
-import {useTexture} from '@react-three/drei'
+import {useMaps} from './Vector'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -90,35 +90,37 @@ function bedding(){
   }
   return mergeGeometries(parts)
 }
-function grove(){
+function grove(atlas:boolean){
   let seed=42
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
   const planes=[]
   for(let i=0;i<49;i++){
     const x=(rand()-.5)*35,z=-23-rand()*4,h=2+rand()*5.7
     for(const angle of [0,1.571]){
-      planes.push(new T.PlaneGeometry(h*.64,h).rotateY(angle+rand()*.4).translate(x,h/2-.4,z))
+      const plane=new T.PlaneGeometry(h*.64,h)
+      const uv=plane.attributes.uv
+      if(atlas)for(let j=0;j<uv.count;j++)uv.setX(j,(i%4+uv.getX(j))/4)
+      planes.push(plane.rotateY(angle+rand()*.4).translate(x,h/2-.4,z))
     }
   }
   return mergeGeometries(planes)
 }
 export function Ground({surface,dim}:{surface:boolean;dim:boolean}){
-  const [snow,soil,tree]=useTexture(['/site/snow.jpg','/site/strata.jpg','/site/fir.png'])
-  for(const map of [snow,soil,tree]){
-    map.colorSpace=T.SRGBColorSpace
-    map.anisotropy=2
-  }
+  const maps=useMaps()
+  const atlas=maps?.[2].name==='spruce-atlas.png'
   const gl=useThree(s=>s.gl)
   useLayoutEffect(()=>{
     gl.shadowMap.autoUpdate=false
     gl.shadowMap.needsUpdate=true
-  },[gl,surface])
+  },[gl,surface,maps])
   const top=useMemo(()=>terrain(surface),[surface])
   const sides=useMemo(()=>banks(surface?4:0),[surface])
-  const firs=useMemo(grove,[])
+  const firs=useMemo(()=>grove(atlas),[atlas])
   const bed=useMemo(bedding,[])
   const rail=useMemo(roadside,[])
   const markers=useMemo(stakes,[])
+  if(!maps)return null
+  const [snow,soil,tree]=maps
   return <group>
     <mesh geometry={rail} castShadow><meshLambertMaterial color="#495b67"/></mesh>
     <mesh geometry={markers} castShadow><meshLambertMaterial color="#d97813"/></mesh>

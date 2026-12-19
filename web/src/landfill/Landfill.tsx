@@ -10,13 +10,16 @@ import {Environment,Lightformer,OrbitControls} from '@react-three/drei'
 import type {OrbitControls as Orbit} from 'three-stdlib'
 import * as T from 'three'
 import {focus,type Asset,type Point} from './site'
-import {build} from './equipment'
+import {Equipment} from './Vector'
+import {composition} from './layout'
+import '../shared/tokens.css'
 import {Ground} from './Ground'
 import './site.css'
 
 type View='Cutaway'|'Surface'
 interface CameraPose { view:View; target?:Asset }
-function Camera({pose,zoom}:{pose:CameraPose;zoom:number}){
+type SavedCamera={position:T.Vector3;target:T.Vector3;ratio:number;pose:CameraPose}
+function Camera({pose,zoom,saved,preview}:{pose:CameraPose;zoom:number;saved:{current:SavedCamera|null};preview:boolean}){
   const ref=useRef<Orbit>(null)
   const {camera,size,invalidate}=useThree()
   const base=useRef(1)
@@ -24,15 +27,26 @@ function Camera({pose,zoom}:{pose:CameraPose;zoom:number}){
     const ctrl=ref.current!
     const top=pose.view==='Surface'
     const p=pose.target?.id==='header'?[7,-1,0]:pose.target?focus(pose.target):top?[0,1,-11]:[0,-.56,0]
-    ctrl.target.set(p[0],p[1],p[2])
-    camera.position.copy(ctrl.target).add(new T.Vector3(pose.target?5:0,top&&!pose.target?40:10,54))
+    ctrl.target.set(p[0],preview?-2.6:p[1],p[2])
+    camera.position.copy(ctrl.target).add(new T.Vector3(pose.target?5:0,preview?5:top&&!pose.target?40:pose.target?.kind==='pump'?2:10,54))
     const width=pose.target?(pose.target.id==='header'?17:pose.target.kind==='line'?10:9):top?41:39.8
-    base.current=Math.min(size.width/width,size.height/(pose.target?.kind==='line'?5.6:pose.target?10:top?26:23.8))
-    camera.zoom=base.current
+    base.current=Math.min(size.width/width,size.height/(preview?20:pose.target?.kind==='line'?5.6:pose.target?10:top?26:23.8))
+    const prior=saved.current
+    if(!preview&&prior?.pose===pose){
+      camera.position.copy(prior.position)
+      ctrl.target.copy(prior.target)
+      camera.zoom=prior.ratio*base.current
+    }else camera.zoom=base.current
     camera.updateProjectionMatrix()
     ctrl.update()
     invalidate()
-  },[pose,camera,size.width,size.height,invalidate])
+  },[pose,camera,size.width,size.height,invalidate,preview,saved])
+  useLayoutEffect(()=>{
+    const ctrl=ref.current!
+    return ()=>{
+      if(!preview)saved.current={position:camera.position.clone(),target:ctrl.target.clone(),ratio:camera.zoom/base.current,pose}
+    }
+  },[camera,preview,saved,pose,size.width,size.height])
   const last=useRef(zoom)
   useLayoutEffect(()=>{
     camera.zoom=T.MathUtils.clamp(camera.zoom*1.3**(zoom-last.current),3,400)
@@ -59,23 +73,6 @@ const labels:Record<string,Point>={
   'lp-01':[-14.4,-7.95,1],'ls-01':[-8.6,-7.9,1],'ld-01':[4,-7.7,1]
 }
 
-function Equipment({asset,active,choose}:{asset:Asset;active:boolean;choose:()=>void}){
-  const object=useMemo(()=>build(asset,asset.system==='Gas extraction'&&!!asset.route),[asset])
-  useLayoutEffect(()=>{
-    for(const mesh of object.children as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]){
-      mesh.material.emissive.set(active?(asset.system==='Leachate'?0x704019:0x0d415c):0)
-    }
-  },[active,object,asset.system])
-  useEffect(()=>()=>{for(const mesh of object.children as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]){
-    mesh.geometry.dispose()
-    mesh.material.dispose()
-  }},[object])
-  return <primitive object={object} onClick={(e:{stopPropagation:()=>void;delta:number})=>{
-    e.stopPropagation()
-    if(e.delta<5)choose()
-  }}/>
-}
-
 const lighting=<>
         <color attach="background" args={['#202f3d']}/>
         <fog attach="fog" args={['#c0d0dc',64,115]}/>
@@ -90,20 +87,44 @@ const lighting=<>
         </Environment>
 </>
 const source=provider(local)
-export default function Landfill({adapter=source}:{adapter?:NetworkProvider}){
-  const [base,setBase]=useState<SpatialRun>()
+export interface Playback {timestampS:number;playing:boolean;speed:number}
+export interface DigitalTwinProps {
+  provider?:NetworkProvider
+  selectedAssetId?:string
+  selectedIncidentId?:string
+  resolveIncident?:(id:string)=>string|undefined
+  scenario?:Scenario
+  playback?:Playback
+  onAssetSelect?:(id:string)=>void
+  onScenarioChange?:(scenario:Scenario)=>void
+  onPlaybackChange?:(state:Playback)=>void
+  onNavigate?:(destination:'incident'|'monitor',id?:string)=>void
+}
+export default function DigitalTwin(props:DigitalTwinProps){
+  const adapter=props.provider??source
+  const [loaded,setBase]=useState<{run:SpatialRun;adapter:NetworkProvider}>()
   const [error,setError]=useState('')
   useEffect(()=>{
+    setError('')
     const ctrl=new AbortController()
-    adapter.load(ctrl.signal).then(run=>{if(!ctrl.signal.aborted)setBase(run)})
+    adapter.load(ctrl.signal).then(run=>{if(!ctrl.signal.aborted)setBase({run,adapter})})
       .catch(err=>{if(!ctrl.signal.aborted)setError(String(err))})
     return ()=>ctrl.abort()
   },[adapter])
   if(error)return <p role="alert">{error}</p>
-  return base?<Workspace base={base} adapter={adapter}/>:<p role="status">Preparing synthetic network…</p>
+  const incident=props.selectedIncidentId
+  const requested=props.selectedAssetId??(incident?props.resolveIncident?.(incident):undefined)
+  if(incident&&!requested)return <p role="alert">Incident mapping unavailable</p>
+  return loaded?.adapter===adapter?<Workspace base={loaded.run} adapter={adapter} host={props} requested={requested}/>:<p role="status">Preparing synthetic network…</p>
 }
-function Workspace({base,adapter}:{base:SpatialRun;adapter:NetworkProvider}){
-  const [scenario,setScenario]=useState<Scenario>('Cold snap')
+function Workspace({base,adapter,host,requested}:{base:SpatialRun;adapter:NetworkProvider;host:DigitalTwinProps;requested?:string}){
+  const [scenario,setScenario]=useState<Scenario>(host.scenario??'Cold snap')
+  useEffect(()=>{if(host.scenario)setScenario(host.scenario)},[host.scenario])
+  const [preview,setPreview]=useState(false)
+  const [concept,setConcept]=useState<Asset>()
+  const [layoutPose,frame]=useState<CameraPose>({view:'Cutaway'})
+  const saved=useRef<SavedCamera|null>(null)
+  const layout=useMemo(()=>composition(),[])
   const net=useMemo(()=>adapter.scenario(base,scenario),[base,scenario,adapter])
   const [mode,setMode]=useState<Mode>('flow')
   const [pin,setPin]=useState(Math.floor(base.config.cells/2))
@@ -111,17 +132,29 @@ function Workspace({base,adapter}:{base:SpatialRun;adapter:NetworkProvider}){
   const [dim,setDim]=useState(false)
   const [software,setSoftware]=useState(false)
   const end=base.frames.length-1
-  const time=useTimeline(end,base.config.snapshotS,Math.floor(end*.75))
+  const time=useTimeline(end,base.config.snapshotS,Math.floor(end*.75),preview,host.playback)
+  const {step,playing,speed}=time
+  const report=useRef(host.onPlaybackChange)
+  report.current=host.onPlaybackChange
+  useEffect(()=>{
+    if(!preview)report.current?.({timestampS:step*base.config.snapshotS,playing,speed})
+  },[step,playing,speed,base,preview])
   const t=time.step
   const [name,unit,min,max,lo,mid,hi]=scales[mode]
   const [pose,setPose]=useState<CameraPose>({view:'Cutaway'})
-  const [selectedId,chooseId]=useState(base.edge.id)
+  const [selectedId,chooseId]=useState(requested??base.edge.id)
+  useEffect(()=>{
+    if(requested===selectedId)return
+    chooseId(requested??base.edge.id)
+    setDetail(false)
+    setPose({view:'Cutaway'})
+  },[requested,host.selectedIncidentId,base])
   const selected=net.geometry.find(a=>a.id===selectedId)??net.geometry[0]
-  const select=(a:Asset)=>chooseId(a.id)
+  const select=(a:Asset)=>{chooseId(a.id);host.onAssetSelect?.(a.id)}
   const [zoom,change]=useState(0)
   const [tag,toggle]=useState(true)
-  const top=pose.view==='Surface'
-  const list=net.geometry.filter(a=>!top||!a.buried||a.id==="lr-01"||a.id==="header")
+  const top=!preview&&pose.view==='Surface'
+  const list=preview?layout:net.geometry.filter(a=>!top||!a.buried||a.id==="lr-01"||a.id==="header")
   function show(view:View){
     setPose({view})
     if(view==='Surface'&&selected.buried)select(net.geometry.find(a=>!a.buried)!)
@@ -136,6 +169,7 @@ function Workspace({base,adapter}:{base:SpatialRun;adapter:NetworkProvider}){
       setPose({view:'Cutaway',target:a})
     }else if(pose.target)setPose({view:a.buried?"Cutaway":pose.view,target:a})
   }
+  if(requested&&!net.geometry.some(a=>a.id===requested))return <p role="alert">Asset mapping unavailable</p>
   if(detail&&current)return <section className="wg-inspector spatial">
     <div className="sp-row">
       <button onClick={()=>setDetail(false)}>← Back to network</button>
@@ -144,20 +178,28 @@ function Workspace({base,adapter}:{base:SpatialRun;adapter:NetworkProvider}){
     </div>
     <Replay run={current.run} shared={time} pin={pin} onPin={setPin}/>
   </section>
-  return <section className="site">
+  return <section className={preview?'site concept':'site'}>
     <div className="site-tools">
+      {preview?<><h1>Four-well concept</h1>
+        <button onClick={()=>setPreview(false)}>Return to two wells</button>
+        <strong>Synthetic layout only · Playback paused · No readings</strong>
+      </>:<>
       <h1>Landfill <span>/ Cell 01</span></h1>
       {(['Surface','Cutaway'] as const).map(view=><button key={view} aria-pressed={pose.view===view} onClick={()=>show(view)}>{view}</button>)}
       <button aria-pressed={tag} onClick={()=>toggle(!tag)}>Labels</button>
       <button className="dim" aria-pressed={dim} onClick={()=>setDim(!dim)}>Pipe focus</button>
-      <small>Synthetic · no operational forecast</small>
+      <button className="preview-toggle" onClick={()=>{setPreview(true);frame({view:'Cutaway'});setConcept(undefined)}}>Four-well preview</button>
+      {host.onNavigate&&<button className="host-return" onClick={()=>host.onNavigate?.(host.selectedIncidentId?'incident':'monitor',host.selectedIncidentId)}>Return to {host.selectedIncidentId?'incident':'monitor'}</button>}
+      <small>Synthetic · no operational forecast</small></>}
     </div>
-    <div className="net-modes">
+    {preview?<div className="net-modes">
+      {layout.filter(a=>a.kind==='well').map(a=><button key={a.id} aria-pressed={concept===a} onClick={()=>setConcept(a)}>{a.name}</button>)}
+    </div>:<div className="net-modes">
       {(Object.keys(scales) as Mode[]).map(m=><button key={m} aria-pressed={m===mode} onClick={()=>setMode(m)}>{scales[m][0]}</button>)}
-    </div>
-    <div className={'net-layout'+(current?' has-panel':'')}>
+    </div>}
+    <div className={'net-layout'+(!preview&&current?' has-panel':'')}>
     <div className="site-stage"  data-testid="landfill">
-      <Canvas orthographic shadows frameloop="demand" dpr={software&&time.playing?.78:[1,1.75]} gl={{antialias:true}}
+      <Canvas orthographic shadows frameloop="demand" dpr={!preview&&software&&time.playing?.78:[1,1.75]} gl={{antialias:true}}
         onCreated={({gl,scene})=>{
           // Count the main scene after drawing. Environment-map passes reset gl.info.
           if(location.search.includes('benchmark'))scene.onAfterRender=()=>{
@@ -165,23 +207,31 @@ function Workspace({base,adapter}:{base:SpatialRun;adapter:NetworkProvider}){
             const info=gl.info
             gl.domElement.dataset.stats=JSON.stringify({calls:info.render.calls,triangles:info.render.triangles,...info.memory})
           }
+          if(location.search.includes('verify=1'))scene.onAfterRender=()=>{
+            const roots:string[]=[]
+            scene.traverse(node=>{
+              if(node.userData.origin)roots.push(node.name+'='+node.userData.origin)
+              if(node instanceof T.Mesh&&node.material.map?.name)roots.push(node.material.map.name)
+            })
+            gl.domElement.dataset.roots=roots.join(',')
+          }
           const ctx=gl.getContext(),ext=ctx.getExtension('WEBGL_debug_renderer_info')
           setSoftware(!!ext&&/swiftshader|llvmpipe|software/i.test(ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL)))
         }}
         camera={{near:.1,far:180,position:[0,8,54],zoom:28}}
         fallback={<p>WebGL 2 required for the site. Use the asset list below.</p>}>
         {lighting}
-        <Camera pose={pose} zoom={zoom}/>
+        <Camera key={String(preview)} pose={preview?layoutPose:pose} zoom={zoom} preview={preview} saved={saved}/>
         <Suspense fallback={null}>
-          <Ground surface={top} dim={dim||!!open}/>
-          {!top&&<Movement clock={time} net={net} open={open} mode={mode}/>}
-          {list.filter(a=>net.series[a.id]).map(a=><Pipeline key={a.id} asset={a} net={net} mode={mode}
+          <Ground surface={top} dim={!preview&&(dim||!!open)}/>
+          {!preview&&!top&&<Movement clock={time} net={net} open={open} mode={mode}/>}
+          {!preview&&list.filter(a=>net.series[a.id]).map(a=><Pipeline key={a.id} asset={a} net={net} mode={mode}
             t={t} pin={pin} open={open===a.id} select={u=>pick(a,u)}/>)}
           <pointLight position={[15,3.03,-.2]} intensity={5} distance={5} color="#ffe1aa"/>
-          {list.map(a=><Equipment key={a.id} asset={a} active={a===selected} choose={()=>pick(a)}/>)}
+          {list.map(a=><Equipment key={a.id} asset={a} concept={preview} active={a===(preview?concept:selected)} choose={()=>preview?setConcept(a):pick(a)}/>)}
         </Suspense>
       </Canvas>
-      <svg className="site-flow" aria-hidden="true"><path fill="none" stroke="#8cfbff" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      {!preview&&<><svg className="site-flow" aria-hidden="true"><path fill="none" stroke="#8cfbff" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/></svg>
       <div className="net-legend">{open&&<button onClick={()=>show('Cutaway')}>← Overview</button>}{name} · {unit} {mode==='risk'?<span><i style={{background:'linear-gradient(90deg,#455562,#ffbd36,#ff7920,#ff2820)'}}/> Warning ≥{net.limits.warning} · Elevated ≥{net.limits.elevated} · Critical ≥{net.limits.critical}</span>:
         <span>{min} <i style={{background:'linear-gradient(90deg,'+[lo,mid,hi]+')'}}/> {max}{mode==='flow'&&' · amber to red shows mock risk'}</span>}</div>
       <div className="site-tags">
@@ -189,14 +239,19 @@ function Workspace({base,adapter}:{base:SpatialRun;adapter:NetworkProvider}){
           hidden={!tag||!!pose.target} className="site-tag" aria-pressed={a===selected}
           onClick={()=>pick(a)}>{a.name}{net.series[a.id]&&' · '+grade(net.series[a.id].severity[t][peak(net.series[a.id],t)],net.limits)}</button>)}
       </div>
+      </>}
       <div className="site-camera">
         <button aria-label="Zoom in" onClick={()=>change(zoom+1)}>+</button>
         <button aria-label="Zoom out" onClick={()=>change(zoom-1)}>−</button>
-        <button onClick={()=>show(pose.view)}>Reset view</button>
+        <button onClick={()=>preview?frame({view:'Cutaway'}):show(pose.view)}>Reset view</button>
       </div>
     </div>
-    {current&&<Panel net={net} asset={selected} t={t} pin={pin} setPin={setPin} mode={mode} inspect={()=>setDetail(true)}/>}
+    {!preview&&current&&<Panel net={net} asset={selected} t={t} pin={pin} setPin={setPin} mode={mode} inspect={()=>setDetail(true)}/>}
     </div>
+    {preview?<div className="site-readout">
+      <strong>{concept?concept.name+' · '+concept.position.join(' / ')+' m':'Select equipment to inspect placement'}</strong>
+      <span>West and Central await topology approval · Gas in blue-black · Leachate in amber</span>
+    </div>:<>
     <div className="net-time">
       <button onClick={()=>{if(t===end)time.seek(0);time.play(!time.playing)}}>{time.playing?'Pause':'Play'}</button>
       <output>{base.frames[t].elapsedS/60} / {base.config.durationS/60} min</output>
@@ -204,7 +259,7 @@ function Workspace({base,adapter}:{base:SpatialRun;adapter:NetworkProvider}){
       <button aria-label="Cycle playback speed" onClick={()=>time.setSpeed(time.speed===240?480:time.speed===480?60:240)}>{time.speed}×</button>
       <span>{net.intervention[t]}</span>
     </div>
-    <div className="net-cases">{scenarios.map(s=><button key={s} aria-pressed={scenario===s} onClick={()=>setScenario(s)}>{s}</button>)}
+    <div className="net-cases">{scenarios.map(s=><button key={s} aria-pressed={scenario===s} onClick={()=>{setScenario(s);host.onScenarioChange?.(s)}}>{s}</button>)}
       <small>Mock network · ambient {base.config.ambientC} °C · heating starts at {base.config.heaterStartS/60} min</small>
     </div>
     {!current&&<Panel net={net} asset={selected} t={t} pin={pin} setPin={setPin} mode={mode} inspect={()=>{}}/>}
@@ -221,8 +276,9 @@ function Workspace({base,adapter}:{base:SpatialRun;adapter:NetworkProvider}){
       <div><small>Scene ID</small>{selected.id}</div>
       <div><small>Fixture mapping</small>{selected.backendId??'Unmapped'}</div>
       <div><small>Origin · X / Y / Z (m)</small>{selected.position.join(' / ')}</div>
-      <div><small>{selected.route?'Displayed Ø':'Model dimensions'} (m)</small>{selected.route?(selected.size[0]*(current?1.44:1)).toFixed(3):selected.size.join(' × ')}</div>
+      <div><small>{selected.route?'Displayed Ø':'Nominal dimensions'} (m)</small>{selected.route?(selected.size[0]*(current?1.44:1)).toFixed(3):selected.size.join(' × ')}</div>
     </section>
+    </>}
     <footer>Drag to orbit · Right-drag to pan · Scroll or pinch to zoom <span>Illustrative section · Pipe sizes and routes adjusted for visibility</span></footer>
   </section>
 }

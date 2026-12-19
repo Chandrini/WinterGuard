@@ -228,7 +228,8 @@ export function Replay({run,onRenderFrame,shared,pin,onPin}:{run:SpatialRun;onRe
 export function SpatialLab({provider=local,onRenderFrame}:{provider?:SpatialProvider;onRenderFrame?:()=>void}){
   const [draft,change]=useState(JSON.stringify(defaults,null,2))
   const [version,rerun]=useState(0)
-  const [result,setResult]=useState<SpatialRun|null>(null)
+  const [solution,setResult]=useState<{data:SpatialRun;draft:string;version:number}|null>(null)
+  const result=solution?.draft===draft&&solution.version===version?solution.data:null
   const [error,setError]=useState('')
   useEffect(()=>{
     const abort=new AbortController()
@@ -239,12 +240,12 @@ export function SpatialLab({provider=local,onRenderFrame}:{provider?:SpatialProv
         validate(config)
         const data=await provider.run(config,abort.signal)
         if(data.version!==1||!data.frames.length||data.edge.id!==config.assetId) throw Error('Invalid spatial result')
-        if(!abort.signal.aborted)setResult(data)
+        if(!abort.signal.aborted)setResult({data,draft,version})
       }catch(e){if(!abort.signal.aborted)setError(String(e))}
     },200)
     return ()=>{clearTimeout(id);abort.abort()}
   },[draft,version,provider])
-  return <section className="wg-inspector spatial">
+  return <section className="wg-inspector spatial" data-solved={!!result}>
     <div className="wg-heading"><div><p className="wg-breadcrumb">Simulation Lab / Synthetic · reduced-order model</p><h1>Spatial inspection</h1></div>
       <select aria-label="Spatial scenario" value={Object.keys(presets).find(k=>JSON.stringify(presets[k],null,2)===draft)??''}
         onChange={e=>change(JSON.stringify(presets[e.target.value],null,2))}>

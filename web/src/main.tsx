@@ -3,7 +3,8 @@ const Landfill=lazy(()=>import('./landfill/Landfill'));
 const site=location.pathname.endsWith('/landfill');
 import { SpatialLab } from './digital-twin/spatial/Lab';
 import { createRoot } from 'react-dom/client';
-import { PipeInspector, branchA, mockScenarioProvider } from './digital-twin';
+import {branchA,mockScenarioProvider} from './digital-twin/scenario'
+import { PipeInspector } from './digital-twin/PipeInspector';
 import './shared/tokens.css';
 import './host.css';
 

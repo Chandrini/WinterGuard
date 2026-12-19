@@ -2,7 +2,7 @@ import {chromium} from '@playwright/test'
 import {mkdir,writeFile} from 'node:fs/promises'
 const out=process.env.WG_EVIDENCE_DIR||'test-results/network'
 await mkdir(out,{recursive:true})
-const browser=await chromium.launch({executablePath:process.env.WG_CHROMIUM,args:process.env.WG_SOFTWARE_GL?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-precise-memory-info']:['--enable-precise-memory-info']})
+const browser=await chromium.launch({executablePath:process.env.WG_CHROMIUM,headless:process.env.WG_HEADED!=='1',args:process.env.WG_SOFTWARE_GL==='1'?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-precise-memory-info']:['--enable-precise-memory-info']})
 try{
  const page=await browser.newPage({viewport:{width:1440,height:970}})
  const errors=[]
@@ -15,6 +15,15 @@ try{
  }
  const btn=name=>page.getByRole('button',{name,exact:true})
  await page.waitForSelector('canvas[data-stats]')
+ if(process.env.WG_REQUIRE_HARDWARE==='1'){
+   const renderer=await page.evaluate(()=>{
+     const gl=document.querySelector('canvas').getContext('webgl2')
+     const ext=gl.getExtension('WEBGL_debug_renderer_info')
+     return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown'
+   })
+   if(/swiftshader|software|llvmpipe|microsoft basic|unknown|lavapipe|warp|virtualbox/i.test(renderer)||
+     !/nvidia|radeon|amd|intel|apple|adreno|mali|geforce/i.test(renderer))throw Error('Hardware renderer unverified: '+renderer)
+ }
  await shot('overview')
  await page.locator('[data-anchor="branch-a"]').click()
  await shot('inplace')
@@ -58,7 +67,7 @@ try{
           jsHeapMiB:performance.memory?.usedJSHeapSize/1048576,buffer:[canvas.width,canvas.height],...JSON.parse(canvas.dataset.stats)}
      })
      console.log(width,data)
-     results.push({width,height,...data})
+     results.push({width,height,browser:browser.version(),...data})
      await btn('Pause').click()
    }
    await writeFile(out+'/benchmark.json',JSON.stringify(results,null,2))
