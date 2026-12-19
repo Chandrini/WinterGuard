@@ -1,0 +1,228 @@
+import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
+import { Activity, Bell, BriefcaseBusiness, Box, ChevronRight, CircleAlert, ExternalLink,
+  History, LayoutDashboard, LogOut, Menu, Snowflake, X } from 'lucide-react';
+import { assets } from '../landfill/site';
+import replay from './replay.json';
+
+const Metrics = lazy(() => import('./Metrics'));
+const Viewport = lazy(() => import('./FacilityViewport'));
+const tabs = ['Overview', 'My workstation', 'Alerts', 'Active incidents', 'Recovery monitor', 'Incident history'];
+const icons = [LayoutDashboard, BriefcaseBusiness, Bell, CircleAlert, Activity, History];
+const example = replay.reviewExample;
+const titles: Record<string,string> = {
+  'header-pressure_gauge_pa': 'Header pressure change',
+  'branch-b-wall_c': 'Missing wall temperature',
+  'trap-a-pump_running': 'Trap pump alarm'
+};
+const fields = [
+  ['pressure_gauge_pa', 'Gauge pressure', 'Pa'],
+  ['wall_c', 'Pipe wall', '°C'],
+  ['dry_flow_actual_m3h', 'Dry flow · actual', 'm³/h'],
+  ['methane_dry_fraction', 'Dry methane', '%'],
+  ['pool_depth_m', 'Pool depth', 'm']
+] as const;
+const nameOf = (id: string) => assets.find(item => item.id === id)?.name || id;
+const time = (s: string) => s.slice(11, 16);
+const display = (value: number | null | undefined, unit: string) => value == null ? 'Unavailable' :
+  `${unit === '%' ? +(value * 100).toFixed(3) : value} ${unit}`;
+
+class SceneBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
+  state = {failed:false};
+  static getDerivedStateFromError() { return {failed:true}; }
+  render() {
+    return this.state.failed ? <div className="fallback" role="status">
+      <Box size={36}/><b>3D view unavailable</b>Choose an asset in the inspector. Monitoring still works.
+    </div> : this.props.children;
+  }
+}
+
+type Props = {
+  inputs: {site: string; place: string; wind: number; tAir: number; insMm: number; diameterIn: number};
+  operator: string;
+  exit: () => void;
+};
+
+export default function Dashboard({ inputs, operator, exit }: Props) {
+  const [tab, setTab] = useState(0);
+  const [menu, setMenu] = useState(false);
+  const [simulation, setSimulation] = useState(false);
+  const [intro, setIntro] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [assetId, pick] = useState('header');
+  const [acked, setAcked] = useState<string[]>([]);
+  const [notes, setNotes] = useState<Record<string, string[]>>({});
+  const [filter, setFilter] = useState('All');
+  const [review, setReview] = useState(false);
+  const selected = assets.find(a => a.id === assetId)!;
+  const role = replay.assignments.find(r => r.subject === operator)!;
+  const registry = replay.registry[assetId as keyof typeof replay.registry];
+  const incident = replay.alerts.find(item => item.asset === assetId);
+  const unread = replay.alerts.filter(item => !acked.includes(item.id)).length;
+  const samples = replay.history.filter(s => s.asset === assetId);
+  const isExample = assetId === 'header' && review;
+  const readings = isExample ? example.samples : samples;
+  const observation = assetId === replay.observation.asset_id ? replay.observation : null;
+  const observed = observation?.observed_at || readings.at(-1)?.at;
+  const state = (id:string) => review && id === example.id ? example.case.state : acked.includes(id) ? 'ACKNOWLEDGED' : 'OPEN';
+  const assigned = (id:string) => replay.alerts.find(item => item.id === id)?.owner === operator;
+  const scoped = replay.alerts.filter(item => {
+    if (tab === 1) return item.owner === operator;
+    if (filter === 'My sector') return role.sector === '*' || item.sectors.includes(role.sector);
+    if (filter === 'Shared') return item.sectors.length > 1;
+    if (filter === 'Unacknowledged') return !acked.includes(item.id);
+    return true;
+  });
+  const go = (index:number) => {
+    setMenu(false);
+    setFilter('All');
+    setTab(index);
+    setSimulation(false);
+    if (index === 1) {
+      const first = replay.alerts.find(item => item.owner === operator);
+      if (first) pick(first.asset);
+    }
+    if (index === 4 && !incident) pick('header');
+    window.scrollTo(0, 0);
+  };
+  function toggleSimulation() {
+    go(0);
+    setSimulation(!simulation);
+  }
+  const simulationToggle = <button className="sim-toggle" aria-pressed={simulation} onClick={toggleSimulation}>
+    {simulation ? <LayoutDashboard size={18}/> : <Box size={18}/>}
+    {simulation ? 'Back to Dashboard' : 'View Simulation'}
+  </button>;
+  function openCase(id: string) {
+    pick(id);
+    go(3);
+  }
+  const link = (assetId === 'branch-a' ? '/simulation-lab' : '/simulation-lab/landfill') +
+    `?asset=${encodeURIComponent(assetId)}${incident ? '&incident=' + incident.id : ''}`;
+  const queue = <section className="queue">
+    <div className="section-head"><h2>{tab === 1 ? 'Assigned to me' : tab === 2 ? 'Alert outbox' : tab === 0 ? 'Notifications' : 'Active incidents'}</h2>
+      {tab === 0 ? <button onClick={() => go(3)}>View all <ChevronRight size={15}/></button> : tab !== 1 &&
+        <select aria-label="Incident filter" value={filter} onChange={e => setFilter(e.target.value)}>
+          {['All','My sector','Shared','Unacknowledged'].map(f => <option key={f}>{f}</option>)}
+        </select>}
+    </div>
+    {!scoped.length && <p>No matching incidents.</p>}
+    {scoped.map(item => <button className="case-row" key={item.id} aria-pressed={item.asset === assetId} onClick={() => openCase(item.asset)}>
+      <CircleAlert size={17}/><span><b>{titles[item.sensor]}</b>
+        <small>{item.id} · {item.owner} · {item.sectors.join(' + ')}</small>
+        {tab === 2 && <small>Local outbox: {item.recipients.join(', ')}</small>}
+      </span><small>{time(item.at)} UTC <br/>{state(item.id).replaceAll('_',' ')}</small>
+    </button>)}
+  </section>;
+  const inspector = <aside className="inspect">
+    <div className="eyebrow">Asset inspector</div>
+    <select aria-label="Selected asset" value={assetId} onChange={e => pick(e.target.value)}>
+      {assets.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+    </select>
+    <p className="mono">{assetId} · {selected.system}</p>
+    <p className={incident ? 'amber' : ''}>{incident ? titles[incident.sensor] : 'Condition unavailable'}</p>
+    {registry ? <p>Lead: {registry.lead} · Sectors: {registry.sectors.join(', ')}</p> : <p>Illustrative only · no backend ID</p>}
+    <dl>{fields.map(([key, label, unit]) => {
+      const value = observation ? observation[key] : readings.filter(item => item.field === key).at(-1)?.value;
+      return <div key={key}><dt>{label}</dt><dd>{display(typeof value === 'number' ? value : null, unit)}</dd></div>;
+    })}
+      {assetId === 'trap-a' && <div><dt>Pump report</dt><dd>{samples.at(-1)?.value === false ? 'OFF' : 'Unavailable'}</dd></div>}
+    </dl>
+    <small>{observation ? 'Separate contract example · ' + observation.run_id : 'Operations replay'}<br/>
+      {observed ? observed.replace('T', ' ').replace('Z',' UTC') : 'No observation'}
+    </small>
+    {incident && <button className="primary wide" onClick={() => openCase(incident.asset)}>Inspect {incident.id} <ChevronRight size={16}/></button>}
+    <a href={link} target="_blank" rel="noopener noreferrer">Open in Digital Twin <ExternalLink size={14}/></a>
+    <small>Separate synthetic lab. Select the asset there; automatic focus is not connected.</small>
+  </aside>;
+  const record = incident && <section className="record">
+    <div className="eyebrow">{incident.id} · {state(incident.id).replaceAll('_',' ')}</div>
+    <h2>{titles[incident.sensor]}</h2>
+    <p>{nameOf(assetId)} · {incident.owner} · {time(incident.at)} UTC</p>
+    <p>Lead sector {registry.lead}. Affected: {incident.sectors.join(', ')}. Acknowledgement is not resolution.</p>
+    {!acked.includes(incident.id) && (assigned(incident.id) ?
+      <button className="primary" onClick={() => setAcked([...acked,incident.id])}>Acknowledge locally</button> :
+      <p>Only {incident.owner} can acknowledge this demo case.</p>)}
+    {notes[incident.id]?.map((note,i) => <p key={i}>{note}</p>)}
+    {assigned(incident.id) && acked.includes(incident.id) && <form onSubmit={event => {
+      event.preventDefault();
+      const note = event.currentTarget.finding.value.trim();
+      if (!note) return;
+      const line = `${new Date().toISOString()} · ${operator} · ${note}`;
+      setNotes({...notes, [incident.id]: [...(notes[incident.id] || []), line]});
+      event.currentTarget.reset();
+    }} key={incident.id}>
+      <label>Local inspection or maintenance note<input name="finding" maxLength={300} required /></label>
+      <button>Record note</button>
+    </form>}
+    {tab !== 4 && <button onClick={() => go(4)}>Review recovery evidence</button>}
+    {tab === 4 && <>
+      <h3>Recovery evidence</h3>
+      {incident.id !== example.id ? <p>No eligible recovery sample. Keep open for investigation.</p> :
+        isExample ? <p>Replayed {example.case.review.inspection} · 00:04 UTC. Human verification pending.</p> :
+        assigned(incident.id) && acked.includes(incident.id) ? <>
+          <p>Load the separate precomputed Phase 1 inspection and synchronized samples. This does not evaluate your notes.</p>
+          <button onClick={() => setReview(true)}>Replay synthetic review</button>
+        </> : <p>Awaiting lead acknowledgement and inspection evidence.</p>}
+      <p>Human sign-off is unavailable in this demo. No closure API.</p>
+    </>}
+  </section>;
+  return <div className="monitor" onKeyDown={e => { if (e.key === 'Escape') setMenu(false); }}>
+    <header className="mast">
+      <button className="mobile-nav" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X/> : <Menu/>}</button>
+      <strong><span className="mark">W</span> WinterGuard</strong>
+      <span className="facility">{inputs.site} · {inputs.place}</span>
+      <span className="synthetic">Synthetic demo</span>
+      <button aria-label="Alerts" onClick={() => go(2)}><Bell size={17}/>{unread}</button>
+      <span className="user">{operator}</span>
+    </header>
+    <nav className={menu ? 'rail opened' : 'rail'} aria-label="Operator">
+      <div className="eyebrow">Operations</div>
+      {tabs.map((item,index) => {
+        const Icon = icons[index];
+        return <button key={item} onClick={() => go(index)} aria-current={!simulation && tab === index ? 'page' : undefined}>
+          <Icon size={17}/>{item}</button>;
+      })}
+      <div className="eyebrow">Engineering</div>
+      {simulationToggle}
+      <a href="/simulation-lab/landfill" target="_blank" rel="noopener noreferrer"><Box size={17}/>Simulation Lab <ExternalLink size={13}/></a>
+      <button className="exit" onClick={exit}><LogOut size={17}/>End session</button>
+    </nav>
+    <main className="control">
+      <div className="summary">
+        <div><h1>{simulation ? 'Pipeline simulation' : tab === 0 ? 'Facility overview' : tabs[tab]}</h1><small>01 Jan 2026 · UTC replay · {role.department} / {role.sector}</small></div>
+        <div><b>{replay.alerts.length}</b> Active incidents</div>
+        <div><b>{unread}</b> Unacknowledged</div>
+        <span><Snowflake size={16}/> Normal mode</span>
+      </div>
+      <div className="compact-toggle">{simulationToggle}</div>
+      <div className={tab === 0 && !simulation ? 'workspace overview-grid' : 'workspace'}>
+        <div className="panels">
+          {tab === 0 ? <>
+            {simulation ? <section className="scene" aria-label="3D facility">
+              {/* CHANDRINI / NEXT AGENT: Integrate the 3D pipeline here, at the Viewport mount below.
+                  Keep this behind View Simulation. Use the selected canonical asset ID and onPick;
+                  never write scenario results into monitoring, incident or recovery state. */}
+              <SceneBoundary><Suspense fallback={<div className="fallback">Loading terrain…</div>}>
+                <Viewport selected={selected} onPick={pick} intro={intro} onReady={() => setIntro(false)} incident={!!incident}/>
+              </Suspense></SceneBoundary>
+            </section> : <Suspense fallback={<p role="status">Loading metrics…</p>}>
+              <Metrics review={review} go={go} acked={acked} />
+            </Suspense>}
+            <div className="below">{queue}<section className="weather"><h2>Weather & exposure</h2>
+              <p><Snowflake size={18}/> {inputs.tAir} °C &nbsp;·&nbsp; {inputs.wind} m/s</p>
+              <small>Scenario inputs only · {inputs.diameterIn} in / {inputs.insMm} mm insulation</small>
+              <p>Declaration cleared at {time(replay.clear)} UTC. Incidents remain open.</p>
+              <small>Forecast unavailable · no active declaration.</small>
+            </section></div>
+          </> : tab === 5 ? <section className="record"><h2>Local incident history</h2>
+            {replay.alerts.map(item => <div key={item.id}><p>{item.at} · {item.owner} · {titles[item.sensor]} · {state(item.id)}</p>
+              {notes[item.id]?.map((note,i) => <p key={i}>{note}</p>)}</div>)}
+            <p>{replay.clear} · Weather declaration cleared. No incidents closed.</p>
+          </section> : <>{queue}{(tab === 3 || tab === 4) && (record || <p>Select an incident to inspect its evidence.</p>)}</>}
+        </div>
+        {tab === 0 && !simulation ? <details className="inspect-fold">
+          <summary>Asset inspector · {selected.name}</summary>{inspector}
+        </details> : inspector}
+      </div>
+    </main>
+  </div>;
+}

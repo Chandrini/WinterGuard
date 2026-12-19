@@ -1,0 +1,319 @@
+{
+  "assignments": [
+    {
+      "subject": "demo-gas-A",
+      "department": "gas",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-gas-B",
+      "department": "gas",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-thermal-A",
+      "department": "thermal",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-thermal-B",
+      "department": "thermal",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-mechanical-A",
+      "department": "mechanical",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-mechanical-B",
+      "department": "mechanical",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-liquid-A",
+      "department": "liquid",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-liquid-B",
+      "department": "liquid",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-environment-A",
+      "department": "environment",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-environment-B",
+      "department": "environment",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-duty",
+      "department": "supervision",
+      "sector": "*"
+    }
+  ],
+  "registry": {
+    "branch-a": {
+      "lead": "A",
+      "sectors": [
+        "A"
+      ],
+      "kind": "pipe"
+    },
+    "branch-b": {
+      "lead": "B",
+      "sectors": [
+        "B"
+      ],
+      "kind": "pipe"
+    },
+    "header": {
+      "lead": "A",
+      "sectors": [
+        "A",
+        "B"
+      ],
+      "kind": "pipe"
+    },
+    "well-a": {
+      "lead": "A",
+      "sectors": [
+        "A"
+      ],
+      "kind": "well"
+    },
+    "well-b": {
+      "lead": "B",
+      "sectors": [
+        "B"
+      ],
+      "kind": "well"
+    },
+    "join": {
+      "lead": "A",
+      "sectors": [
+        "A",
+        "B"
+      ],
+      "kind": "junction"
+    },
+    "blower": {
+      "lead": "A",
+      "sectors": [
+        "A",
+        "B"
+      ],
+      "kind": "blower"
+    },
+    "trap-a": {
+      "lead": "A",
+      "sectors": [
+        "A"
+      ],
+      "kind": "trap"
+    },
+    "collection": {
+      "lead": "A",
+      "sectors": [
+        "A",
+        "B"
+      ],
+      "kind": "outlet"
+    }
+  },
+  "alerts": [
+    {
+      "id": "case-1",
+      "recipients": [
+        "demo-gas-A",
+        "demo-gas-B"
+      ],
+      "asset": "header",
+      "sensor": "header-pressure_gauge_pa",
+      "owner": "demo-gas-A",
+      "department": "gas",
+      "sectors": [
+        "A",
+        "B"
+      ],
+      "at": "2026-01-01T00:01:00Z",
+      "state": "OPEN",
+      "reason": "DEMO_ALARM"
+    },
+    {
+      "id": "case-2",
+      "recipients": [
+        "demo-thermal-B"
+      ],
+      "asset": "branch-b",
+      "sensor": "branch-b-wall_c",
+      "owner": "demo-thermal-B",
+      "department": "thermal",
+      "sectors": [
+        "B"
+      ],
+      "at": "2026-01-01T00:01:00Z",
+      "state": "OPEN",
+      "reason": "MISSING"
+    },
+    {
+      "id": "case-3",
+      "recipients": [
+        "demo-mechanical-A"
+      ],
+      "asset": "trap-a",
+      "sensor": "trap-a-pump_running",
+      "owner": "demo-mechanical-A",
+      "department": "mechanical",
+      "sectors": [
+        "A"
+      ],
+      "at": "2026-01-01T00:02:00Z",
+      "state": "OPEN",
+      "reason": "DEMO_ALARM"
+    }
+  ],
+  "history": [
+    {
+      "sensor": "header-pressure_gauge_pa",
+      "asset": "header",
+      "at": "2026-01-01T00:00:00Z",
+      "field": "pressure_gauge_pa",
+      "value": -300,
+      "unit": "Pa gauge",
+      "delta": null,
+      "rate_per_s": null,
+      "synthetic": true,
+      "simulated_alarm": false
+    },
+    {
+      "sensor": "header-pressure_gauge_pa",
+      "asset": "header",
+      "at": "2026-01-01T00:01:00Z",
+      "field": "pressure_gauge_pa",
+      "value": -180,
+      "unit": "Pa gauge",
+      "delta": 120,
+      "rate_per_s": 2.0,
+      "synthetic": true,
+      "simulated_alarm": true
+    },
+    {
+      "sensor": "branch-b-wall_c",
+      "asset": "branch-b",
+      "at": "2026-01-01T00:01:00Z",
+      "field": "wall_c",
+      "value": null,
+      "unit": "degC",
+      "delta": null,
+      "rate_per_s": null,
+      "synthetic": true,
+      "simulated_alarm": false
+    },
+    {
+      "sensor": "trap-a-pump_running",
+      "asset": "trap-a",
+      "at": "2026-01-01T00:02:00Z",
+      "field": "pump_running",
+      "value": false,
+      "unit": "boolean",
+      "delta": null,
+      "rate_per_s": null,
+      "synthetic": true,
+      "simulated_alarm": true
+    }
+  ],
+  "clear": "2026-01-01T00:03:00Z",
+  "declared": "2026-01-01T00:02:00Z",
+  "observation": {
+    "version": 1,
+    "synthetic": true,
+    "run_id": "demo-test",
+    "variant": "candidate",
+    "asset_id": "branch-a",
+    "step": 4,
+    "observed_at": "2026-12-17T12:00:00Z",
+    "wall_c": 1.2,
+    "pressure_gauge_pa": -320,
+    "dry_flow_actual_m3h": 60,
+    "methane_dry_fraction": 0.45,
+    "pool_depth_m": 0.02,
+    "missing": []
+  },
+  "reviewExample": {
+    "id": "case-1",
+    "case": {
+      "asset": "header",
+      "sensor": "header-pressure_gauge_pa",
+      "owner": "demo-gas-A",
+      "department": "gas",
+      "sectors": [
+        "A",
+        "B"
+      ],
+      "at": "2026-01-01T00:01:00Z",
+      "state": "READY_FOR_REVIEW",
+      "reason": "DEMO_ALARM",
+      "review": {
+        "subject": "demo-gas-A",
+        "inspection": "demo-inspection-1",
+        "at": "2026-01-01T00:04:00Z",
+        "synthetic": true
+      }
+    },
+    "samples": [
+      {
+        "sensor": "header-wall_c",
+        "asset": "header",
+        "at": "2026-01-01T00:04:00Z",
+        "field": "wall_c",
+        "value": 1,
+        "unit": "degC",
+        "delta": null,
+        "rate_per_s": null,
+        "synthetic": true,
+        "simulated_alarm": false
+      },
+      {
+        "sensor": "header-pressure_gauge_pa",
+        "asset": "header",
+        "at": "2026-01-01T00:04:00Z",
+        "field": "pressure_gauge_pa",
+        "value": -300,
+        "unit": "Pa gauge",
+        "delta": -120,
+        "rate_per_s": -0.6666666666666666,
+        "synthetic": true,
+        "simulated_alarm": false
+      },
+      {
+        "sensor": "header-dry_flow_actual_m3h",
+        "asset": "header",
+        "at": "2026-01-01T00:04:00Z",
+        "field": "dry_flow_actual_m3h",
+        "value": 60,
+        "unit": "m3/h dry actual",
+        "delta": null,
+        "rate_per_s": null,
+        "synthetic": true,
+        "simulated_alarm": false
+      },
+      {
+        "sensor": "header-pool_depth_m",
+        "asset": "header",
+        "at": "2026-01-01T00:04:00Z",
+        "field": "pool_depth_m",
+        "value": 0.02,
+        "unit": "m above invert",
+        "delta": null,
+        "rate_per_s": null,
+        "synthetic": true,
+        "simulated_alarm": false
+      }
+    ]
+  }
+}
