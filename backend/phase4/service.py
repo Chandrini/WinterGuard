@@ -68,10 +68,27 @@ class Phase4API(Phase3API):
     v2_method = staticmethod(route)
     serve_feed = events.send_feed
 
-    def __init__(self, store):
+    def __init__(self, store, *, archive_adapter=None):
         super().__init__(store, store.parameters, store.choices)
+        self.archive_adapter = archive_adapter
+        if archive_adapter is not None:
+            if (store.site.scope != 'ARCHIVE' or store.site.id != store.hansville.facility_id
+                    or store.hansville != archive_adapter.archive.site or store.sensors):
+                raise ValueError('wrong archive binding')
+            self.v2_method = self._archive_method
+
+    @staticmethod
+    def _archive_method(parts):
+        if len(parts) >= 3 and parts[0] == 'v2' and all(map(identifier, parts)):
+            if parts[2] == 'archive' and len(parts) in (3, 8):
+                return 'GET'
+            if parts[2] == 'archive-experiments' and len(parts) == 3:
+                return 'POST'
+        return route(parts)
 
     def _access(self, actor, name):
+        if name in ('archive', 'archive-experiments'):
+            return self.archive_adapter is not None and self._duty(actor)
         if super()._access(actor, name):
             return True
         if name == 'tasks' and actor.is_human:
@@ -105,6 +122,16 @@ class Phase4API(Phase3API):
 
     def _read(self, actor, name, tail, now):
         s = self.store
+        if name == 'archive':
+            if not tail:
+                return self.archive_adapter.describe()
+            revision, family, selector, offset, limit = tail
+            archive = self.archive_adapter.archive
+            require(revision == archive.revision, 409, 'ARCHIVE_REVISION')
+            _page([], offset, limit)
+            require(family in archive.summary()['counts_by_family'] and
+                    (selector == 'all' or selector in archive.ids), 404, 'NOT_FOUND')
+            return archive.page(family, selector, int(offset), int(limit))
         if name == 'cases' and len(tail) == 4:
             case = self._case(actor, tail[0])
             links = [dict(run=r['id'], scope=r['scope'], state=r['state'], scenario=r['configuration']['scenario'],
@@ -229,7 +256,7 @@ class Phase4API(Phase3API):
     def _write(self, actor, name, tail, data, adapter, now, source_digest):
         s = self.store
         before = len(s.actions)
-        if name not in ADDITIONS:
+        if name not in ADDITIONS and name != 'archive-experiments':
             reply = super()._write(actor, name, tail, data, adapter, now, source_digest)
         else:
             reply = self._extension(actor, name, tail, data, now)
@@ -253,6 +280,8 @@ class Phase4API(Phase3API):
         if prior:
             require(name != 'tasks' and prior.get('v4') == fingerprint, 409, 'OPERATION_CONFLICT')
             return ApiResponse(200, deepcopy(prior['receipt']))
+        if name == 'archive-experiments':
+            require(len(s.operation_ids) < s.max_operations, 507, 'STORE_FULL')
         try:
             result = self._change(actor, name, tail, data, now)
         except (ValueError, OverflowError):
@@ -265,6 +294,9 @@ class Phase4API(Phase3API):
 
     def _change(self, actor, name, tail, data, now):
         s = self.store
+        if name == 'archive-experiments':
+            require(data.get('revision') == self.archive_adapter.archive.revision, 409, 'ARCHIVE_REVISION')
+            return twin.create(self, actor, data, now, archive=True)
         if name == 'virtual':
             return streams.register(self, actor, data, now)
         if name == 'streams':

@@ -155,13 +155,33 @@ def summary(r):
     return {k:r[k] for k in ('id', 'version', 'state', 'snapshot', 'replay_of')}
 
 
-def create(api, actor, data, now, previous=None):
+def _archive_run(run):
+    return run['configuration'].get('kind') == 'archive_experiment'
+
+
+def _check_archive(api, run):
+    adapter = api.archive_adapter
+    require(adapter is not None and api.store.site.scope == 'ARCHIVE'
+            and run['model'] == adapter.model, 409, 'ARCHIVE_UNAVAILABLE')
+    try:
+        adapter.verify(run['configuration'])
+    except ValueError:
+        require(False, 409, 'ARCHIVE_REVISION')
+
+
+def create(api, actor, data, now, previous=None, *, archive=False):
     store = api.store
     require(len(store.runs) < 128, 507, 'RUN_CAPACITY')
     if previous:
         require(previous['state'] in ('COMPLETED', 'FAILED', 'INTERRUPTED', 'UNAVAILABLE'), 409, 'INVALID_STATE')
         config = previous['configuration']
         snap_id = previous['snapshot']
+        archive = _archive_run(previous)
+        if archive:
+            _check_archive(api, previous)
+    elif archive:
+        config = api.archive_adapter.prepare(data)
+        snap_id = checkpoint(store, config['target'], now)
     else:
         fields = {'target', 'initial', 'parameter_version', 'scenario', 'steps', 'dt_s', 'weather_id'}
         require(set(data) == fields|{'operation_id'} and all(identifier(data[k]) for k in fields-{'steps', 'dt_s'}))
@@ -180,7 +200,8 @@ def create(api, actor, data, now, previous=None):
     require(active(store, config['weather_id'], now), 403, 'NO_EXTREME_WEATHER')
     run = dict(id=uuid4().hex, owner=actor.subject, version=1, state='PREPARED', created_at=utc_text(now),
                configuration=config, snapshot=snap_id, replay_of=previous['id'] if previous else None,
-               model='phase2-coupled-ENG01-05' if config['target'] == 'network' else 'phase2-enthalpy-component-v1',
+               model=api.archive_adapter.model if archive else
+               'phase2-coupled-ENG01-05' if config['target'] == 'network' else 'phase2-enthalpy-component-v1',
                provenance='SIMULATED', scope=store.site.scope)
     store.runs[run['id']] = run
     emit(store, 'SIMULATION_CREATED', None, 'twin', summary(run))
@@ -198,6 +219,8 @@ def change(api, actor, run, action, data, now):
         require(not store.runner.locked(), 409, 'SIMULATION_RUNNING')
         require(active(store, run['configuration']['weather_id'], now), 403, 'NO_EXTREME_WEATHER')
         api._rate(actor, 'studies', now, api.max_simulations_per_window)
+        if _archive_run(run):
+            _check_archive(api, run)
         if not run['replay_of']:
             snap = store.snapshots[run['snapshot']]
             current = capture(store, snap['target'], now)
@@ -221,7 +244,7 @@ def execute(api, actor, key):
     with store.lock:
         job = store.runs[key]
     try:
-        result = physics(api, job)
+        result = api.archive_adapter.execute(job) if _archive_run(job) else physics(api, job)
         # Even an unavailable execution retains a link to the exact as-known inputs.
         result.update(snapshot=job['snapshot'], provenance='SIMULATED', model=job['model'])
         if encoded_size(result) > 524288:
@@ -238,11 +261,14 @@ def execute(api, actor, key):
                 or store.sessions.check(actor) != 'ok'):
             state, result = 'FAILED', dict(status='UNAVAILABLE', snapshot=job['snapshot'],
                                         provenance='SIMULATED', reason='weather or authority changed')
+        if state == 'FAILED' and _archive_run(job):
+            # No publishable scientific result on a failed solve or lost authority.
+            result['aggregate_status'] = 'FAILED'
         # Join on actual asset-scoped observation IDs, never proximity or the
         # scenario label. Analytical evidence must not mutate the incident.
         links = {}
         target = job['configuration']['target']
-        if state == 'COMPLETED' and target != 'network':
+        if state == 'COMPLETED' and target != 'network' and not _archive_run(job):
             used = {r['id'] for r in result['inputs']}
             for case in store.cases.values():
                 if case.asset_id != target:
@@ -260,6 +286,7 @@ def execute(api, actor, key):
 
 
 def compare(first, second):
+    require(not (_archive_run(first) or _archive_run(second)), 409, 'INCOMPARABLE_RUNS')
     c, d = first['configuration'], second['configuration']
     require(first['state'] == second['state'] == 'COMPLETED' and first['snapshot'] == second['snapshot']
             and c['dt_s']*c['steps'] == d['dt_s']*d['steps'], 409, 'INCOMPARABLE_RUNS')
@@ -279,6 +306,7 @@ def compare(first, second):
 
 def interventions(run):
     """Show only counterfactuals actually evaluated by an inherited solver."""
+    require(not _archive_run(run), 409, 'UNSUPPORTED_ANALYSIS')
     require(run['state'] == 'COMPLETED', 409, 'RUN_INCOMPLETE')
     result = run['result']
     root = dict(run=run['id'], snapshot=run['snapshot'], provenance='SIMULATED',

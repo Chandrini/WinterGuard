@@ -1,0 +1,148 @@
+{
+  "request": {
+    "operation_id": "prepare_tank_inventory",
+    "revision": "1184f92b2c714b78bf8151bb24f8f2fffeccc0754e6da0313614db55780d3b74",
+    "target": "COND-TANK-1",
+    "anchors": [
+      "4839243d8c165c74869ea112d5d07c8e3d8d68a979d1fa448c476c6f3959e8be",
+      "041b10f96a31481e6244121f52570365a0ef500e5fbda81355fdcad5bbd32aa3"
+    ],
+    "scenario": "tank_inventory",
+    "parameter_version": "6b01e625b250dc99b14cf711a803c1ea06a967b0b9a78a78e14b255c5329344b",
+    "weather_id": "exercise",
+    "schedule": {
+      "kind": "inventory",
+      "elapsed_days": [
+        1,
+        3,
+        7
+      ]
+    },
+    "variants": [
+      {
+        "id": "control",
+        "selection": "reference"
+      },
+      {
+        "id": "trial",
+        "selection": "challenge"
+      }
+    ]
+  },
+  "receipt": {
+    "id": "a6b87ea127e34b77ba5501f3af52ea41",
+    "version": 1,
+    "state": "PREPARED",
+    "snapshot": "16669b9ffd8fad2c89b840e199c48bf4312b06a7a215210e5cbac13f42a56cce",
+    "replay_of": null
+  },
+  "refusal": {
+    "error": "request not accepted",
+    "code": "INVALID_PAYLOAD"
+  },
+  "comparisons": [
+    {
+      "variant": "trial",
+      "quantity": "volume_gal",
+      "unit": "US gal",
+      "before": 900.0,
+      "after": 1250.0,
+      "delta": 350.0,
+      "provenance": "SIMULATED"
+    },
+    {
+      "variant": "trial",
+      "quantity": "headroom_gal",
+      "unit": "US gal",
+      "before": 1100.0,
+      "after": 750.0,
+      "delta": -350.0,
+      "provenance": "SIMULATED"
+    },
+    {
+      "variant": "trial",
+      "quantity": "fill_fraction",
+      "unit": "1",
+      "before": 0.45,
+      "after": 0.625,
+      "delta": 0.175,
+      "provenance": "SIMULATED"
+    },
+    {
+      "variant": "trial",
+      "quantity": "initial_headroom_gal",
+      "unit": "US gal",
+      "before": 1100.0,
+      "after": 1100.0,
+      "delta": 0.0,
+      "provenance": "SIMULATED"
+    },
+    {
+      "variant": "trial",
+      "quantity": "initial_fill_fraction",
+      "unit": "1",
+      "before": 0.45,
+      "after": 0.45,
+      "delta": 0.0,
+      "provenance": "SIMULATED"
+    }
+  ],
+  "run_status_excerpts": {
+    "tank_day_7": {
+      "state": "COMPLETED",
+      "result": {
+        "status": "SIMULATED",
+        "aggregate_status": "COMPLETE",
+        "variants": {
+          "control": {
+            "status": "SIMULATED"
+          },
+          "trial": {
+            "status": "SIMULATED"
+          }
+        }
+      }
+    },
+    "tank_over_capacity": {
+      "state": "COMPLETED",
+      "result": {
+        "status": "SIMULATED",
+        "aggregate_status": "PARTIAL",
+        "variants": {
+          "control": {
+            "status": "SIMULATED"
+          },
+          "trial": {
+            "status": "UNAVAILABLE",
+            "reason": "capacity exceeded; no overflow or disposal model"
+          }
+        }
+      }
+    },
+    "tank_missing_inventory": {
+      "state": "UNAVAILABLE",
+      "result": {
+        "status": "UNAVAILABLE",
+        "aggregate_status": "UNAVAILABLE",
+        "variants": {
+          "control": {
+            "status": "UNAVAILABLE",
+            "reason": "missing or held evidence"
+          },
+          "trial": {
+            "status": "UNAVAILABLE",
+            "reason": "missing or held evidence"
+          }
+        }
+      }
+    },
+    "injected_energy_imbalance": {
+      "state": "FAILED",
+      "result": {
+        "status": "UNAVAILABLE",
+        "aggregate_status": "FAILED",
+        "reason": "solver execution or output check failed"
+      }
+    }
+  }
+}

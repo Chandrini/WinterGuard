@@ -1,0 +1,670 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hansville archive v1 for opt-in v2 instances",
+  "x-routes": [
+    {
+      "method": "GET",
+      "path": "archive",
+      "request": null,
+      "response": "archive",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "archive/{revision}/{family}/{selector}/{offset}/{limit}",
+      "request": null,
+      "response": "archive_page",
+      "role": "duty"
+    },
+    {
+      "method": "POST",
+      "path": "archive-experiments",
+      "request": "post_experiment",
+      "response": "run_summary",
+      "role": "duty"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "post_experiment": {
+      "type": "object",
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/hash"
+        },
+        "target": {
+          "$ref": "#/$defs/id"
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "scenario": {
+          "enum": [
+            "blower_loss",
+            "cooling",
+            "freeze_hold",
+            "imposed_restriction",
+            "masked_input",
+            "moisture",
+            "recovery",
+            "restriction_from_phase",
+            "tank_inventory"
+          ]
+        },
+        "parameter_version": {
+          "$ref": "#/$defs/hash"
+        },
+        "weather_id": {
+          "$ref": "#/$defs/id"
+        },
+        "schedule": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "point"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "inventory"
+                },
+                "elapsed_days": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "minItems": 1,
+                  "maxItems": 40,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "kind",
+                "elapsed_days"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "thermal"
+                },
+                "dt_s": {
+                  "enum": [
+                    30,
+                    60,
+                    120
+                  ]
+                },
+                "steps": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                }
+              },
+              "required": [
+                "kind",
+                "dt_s",
+                "steps"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "selection": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "id",
+              "selection"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "operation_id",
+        "revision",
+        "target",
+        "anchors",
+        "scenario",
+        "parameter_version",
+        "weather_id",
+        "schedule",
+        "variants"
+      ],
+      "additionalProperties": false
+    },
+    "quantity": {
+      "type": "object",
+      "properties": {
+        "field_id": {
+          "$ref": "#/$defs/hash"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "raw_value": {
+          "type": "string"
+        },
+        "raw_unit": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "NOT_AVAILABLE",
+            "AVAILABLE",
+            "RANGE"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "interval": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_class": {
+          "type": "string"
+        },
+        "value_class": {
+          "type": "string"
+        },
+        "quality_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "uncertainty": {
+          "type": "string"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "input_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "field_id",
+        "kind",
+        "raw_value",
+        "raw_unit",
+        "status",
+        "value",
+        "interval",
+        "unit",
+        "basis",
+        "method_id",
+        "source_class",
+        "value_class",
+        "quality_flags",
+        "uncertainty",
+        "eligible",
+        "source_refs",
+        "input_ids"
+      ],
+      "additionalProperties": false
+    },
+    "archive_row": {
+      "type": "object",
+      "properties": {
+        "row_id": {
+          "$ref": "#/$defs/hash"
+        },
+        "semantic_key": {
+          "$ref": "#/$defs/hash"
+        },
+        "content_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "facility": {
+          "const": "hansville-landfill"
+        },
+        "revision": {
+          "$ref": "#/$defs/hash"
+        },
+        "family": {
+          "enum": [
+            "blower",
+            "condensate",
+            "history",
+            "inventory",
+            "wells"
+          ]
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quarter": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "port": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/quantity"
+          }
+        },
+        "time": {
+          "type": "object"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "raw": {
+          "type": "object"
+        },
+        "raw_data_type": {
+          "type": "string"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "asset": {
+          "type": "object"
+        },
+        "diagnostics": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "row_id",
+        "semantic_key",
+        "content_hash",
+        "facility",
+        "revision",
+        "family",
+        "asset_id",
+        "quarter",
+        "port",
+        "fields",
+        "time",
+        "flags",
+        "raw",
+        "raw_data_type",
+        "source_refs"
+      ],
+      "additionalProperties": false
+    },
+    "archive_page": {
+      "type": "object",
+      "properties": {
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/hash"
+        },
+        "family": {
+          "$ref": "#/$defs/id"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/archive_row"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "facility",
+        "revision",
+        "family",
+        "items",
+        "next_offset"
+      ],
+      "additionalProperties": false
+    },
+    "archive": {
+      "type": "object",
+      "properties": {
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "const": "ARCHIVE"
+        },
+        "dataset_scope": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/hash"
+        },
+        "source_manifest": {
+          "type": "object"
+        },
+        "counts_by_family": {
+          "type": "object"
+        },
+        "rounds": {
+          "type": "object"
+        },
+        "topology": {
+          "type": "object"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 500
+        },
+        "quality": {
+          "type": "object"
+        },
+        "licenses_or_review_notes": {
+          "type": "string"
+        },
+        "model_version": {
+          "$ref": "#/$defs/id"
+        },
+        "experiment_catalog_version": {
+          "$ref": "#/$defs/hash"
+        },
+        "experiment_templates": {
+          "type": "object"
+        },
+        "unavailable_parameters": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        }
+      },
+      "required": [
+        "facility",
+        "scope",
+        "dataset_scope",
+        "revision",
+        "source_manifest",
+        "counts_by_family",
+        "rounds",
+        "topology",
+        "capabilities",
+        "quality",
+        "licenses_or_review_notes",
+        "model_version",
+        "experiment_catalog_version",
+        "experiment_templates",
+        "unavailable_parameters",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "experiment_result": {
+      "description": "New Hansville result envelopes. Older stored runs can lack aggregate_status.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/experiment_variants"
+        },
+        {
+          "$ref": "#/$defs/experiment_failure"
+        }
+      ]
+    },
+    "run_summary": {
+      "$ref": "operations.v2.schema.json#/$defs/run_summary"
+    },
+    "run_record": {
+      "$ref": "operations.v2.schema.json#/$defs/run_record"
+    },
+    "error": {
+      "$ref": "operations.v2.schema.json#/$defs/error"
+    },
+    "experiment_variants": {
+      "type": "object",
+      "required": [
+        "status",
+        "snapshot",
+        "model",
+        "provenance",
+        "scientific_digest",
+        "input_digest",
+        "inputs",
+        "input_evidence",
+        "comparisons",
+        "variants",
+        "generated_conditions",
+        "assumptions",
+        "approval",
+        "limitations",
+        "run_id",
+        "aggregate_status"
+      ],
+      "properties": {
+        "input_digest": {
+          "$ref": "#/$defs/hash"
+        },
+        "scientific_digest": {
+          "$ref": "#/$defs/hash"
+        },
+        "approval": {
+          "const": "NOT_GRANTED"
+        },
+        "provenance": {
+          "const": "SIMULATED"
+        },
+        "variants": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "status",
+              "outputs",
+              "checks",
+              "series"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "SIMULATED",
+                  "UNAVAILABLE"
+                ]
+              },
+              "outputs": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 512
+        },
+        "aggregate_status": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "UNAVAILABLE"
+          ],
+          "description": "All, some or none of the requested variants returned SIMULATED. Independent of managed lifecycle state."
+        },
+        "status": {
+          "enum": [
+            "SIMULATED",
+            "UNAVAILABLE"
+          ]
+        }
+      }
+    },
+    "experiment_failure": {
+      "type": "object",
+      "required": [
+        "aggregate_status",
+        "status",
+        "reason",
+        "snapshot",
+        "provenance"
+      ],
+      "properties": {
+        "aggregate_status": {
+          "const": "FAILED"
+        },
+        "status": {
+          "const": "UNAVAILABLE"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/hash"
+        },
+        "provenance": {
+          "const": "SIMULATED"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

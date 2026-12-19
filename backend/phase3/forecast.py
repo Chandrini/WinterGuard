@@ -182,3 +182,12 @@ def regression_scenario(store, scenario, dt, steps, *, station_pressures=None, t
     return dict(report, status='SIMULATED', residuals=stats, baseline=to_json_safe(result.baseline_observations),
                 disrupted=to_json_safe(result.disrupted_observations), risk=to_json_safe(assess_risk(result)),
                 alternatives=to_json_safe(compare_interventions(result)))
+
+
+def closed_pool_reference(liquid_kg, temperature_k, wall_k, ua_w_k, dt_s, steps):
+    """Explicit, isolated liquid parcel. Does not assert any live sensor eligibility."""
+    if (type(dt_s) is not int or dt_s not in (30, 60, 120) or type(steps) is not int
+            or not 1 <= steps <= 40 or not all(map(number, (liquid_kg, temperature_k, wall_k, ua_w_k)))):
+        raise ValueError('unsupported pool inputs')
+    args = (liquid_kg, 0, temperature_k, wall_k, ua_w_k, dt_s, steps)
+    return _pool(*args), refinement(args)
