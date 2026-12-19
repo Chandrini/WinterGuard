@@ -12,6 +12,7 @@ import * as T from 'three'
 import {focus,type Asset,type Point} from './site'
 import {Equipment,NeckCollar} from './Vector'
 import {RendererContext,rendererFromUrl,useEnhanced,type Renderer} from '../digital-twin/vector/mode'
+import {presets,Evidence,type Preset} from '../digital-twin/vector/Novelty'
 import {composition} from './layout'
 import '../shared/tokens.css'
 import {Ground} from './Ground'
@@ -124,6 +125,7 @@ export default function DigitalTwin(props:DigitalTwinProps){
 }
 function Workspace({base,adapter,host,requested}:{base:SpatialRun;adapter:NetworkProvider;host:DigitalTwinProps;requested?:string}){
   const enhanced=useEnhanced()
+  const [preset,setPreset]=useState<Preset>()
   const [scenario,setScenario]=useState<Scenario>(host.scenario??'Cold snap')
   useEffect(()=>{if(host.scenario)setScenario(host.scenario)},[host.scenario])
   const [preview,setPreview]=useState(false)
@@ -175,6 +177,13 @@ function Workspace({base,adapter,host,requested}:{base:SpatialRun;adapter:Networ
       setPose({view:'Cutaway',target:a})
     }else if(pose.target)setPose({view:a.buried?"Cutaway":pose.view,target:a})
   }
+  function story(p:Preset){
+    const a=net.geometry.find(g=>g.id===p.asset)
+    setPreset(p)
+    setScenario(p.scenario);host.onScenarioChange?.(p.scenario)
+    time.seek(Math.round(p.minute*60/base.config.snapshotS))
+    if(a){select(a);setPin(p.pin);setPose({view:'Cutaway',target:a})}
+  }
   if(requested&&!net.geometry.some(a=>a.id===requested))return <p role="alert">Asset mapping unavailable</p>
   if(detail&&current)return <section className="wg-inspector spatial">
     <div className="sp-row">
@@ -183,6 +192,7 @@ function Workspace({base,adapter,host,requested}:{base:SpatialRun;adapter:Networ
       <span>{scenario} · {current.run.source} · {net.intervention[t]} · {grade(current.severity[t][pin],net.limits)} risk</span>
     </div>
     <Replay run={current.run} shared={time} pin={pin} onPin={setPin}/>
+    {enhanced&&preset&&<Evidence preset={preset} net={net} t={t}/>}
   </section>
   return <section className={preview?'site concept':'site'}>
     <div className="site-tools">
@@ -266,7 +276,12 @@ function Workspace({base,adapter,host,requested}:{base:SpatialRun;adapter:Networ
       <button aria-label="Cycle playback speed" onClick={()=>time.setSpeed(time.speed===240?480:time.speed===480?60:240)}>{time.speed}×</button>
       <span>{net.intervention[t]}</span>
     </div>
-    <div className="net-cases">{scenarios.map(s=><button key={s} aria-pressed={scenario===s} onClick={()=>{setScenario(s);host.onScenarioChange?.(s)}}>{s}</button>)}
+    {enhanced&&<div className="vx-novelty" role="group" aria-label="Novelty storyline">
+      <b>Storyline</b>{presets.map(p=><button key={p.id} aria-pressed={preset===p} onClick={()=>story(p)}>{p.title}</button>)}
+      {preset&&<button onClick={()=>setPreset(undefined)}>Clear</button>}
+    </div>}
+    {enhanced&&preset&&<Evidence preset={preset} net={net} t={t}/>}
+    <div className="net-cases">{scenarios.map(s=><button key={s} aria-pressed={scenario===s} onClick={()=>{setScenario(s);setPreset(undefined);host.onScenarioChange?.(s)}}>{s}</button>)}
       <small>Mock network · ambient {base.config.ambientC} °C · heating starts at {base.config.heaterStartS/60} min</small>
     </div>
     {!current&&<Panel net={net} asset={selected} t={t} pin={pin} setPin={setPin} mode={mode} inspect={()=>{}}/>}
