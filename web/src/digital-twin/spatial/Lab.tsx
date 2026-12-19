@@ -1,3 +1,5 @@
+import {useEnhanced} from '../vector/mode'
+import {PhaseSection} from '../vector/PhaseSection'
 import {useTimeline,type Timeline} from '../../landfill/clock'
 import {lazy,Suspense,useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {init,use} from 'echarts/core'
@@ -118,6 +120,7 @@ function Charts({run,step,index,select,seek}:{run:SpatialRun;step:number;index:n
 
 export function Replay({run,onRenderFrame,shared,pin,onPin}:{run:SpatialRun;onRenderFrame?:()=>void;shared?:Timeline;pin?:number;onPin?:(i:number)=>void}){
   const c=run.config
+  const enhanced=useEnhanced()
   const [station,setIndex]=useState(()=>run.horizontal.reduce((best,_,i)=>
     run.edge.xyz[3*i+1]<run.edge.xyz[3*best+1]?i:best,0))
   const index=pin??station
@@ -208,6 +211,7 @@ export function Replay({run,onRenderFrame,shared,pin,onPin}:{run:SpatialRun;onRe
           <div><dt>Horizontal station</dt><dd>{meters(run.horizontal[index])}</dd></div>
           <div><dt>Delivered heat</dt><dd>{num(frame.heaterWh,1)} Wh</dd></div>
         </dl>
+        {enhanced&&<PhaseSection run={run} frame={frame} index={index}/>}
         <p className="wg-detail-note">Simulated · assumed {c.wallDeposit?'wall':'bottom'} ice distribution. Gaussian display of axial data. Uncertainty and operational risk unavailable.</p>
       </aside>
     </div>
