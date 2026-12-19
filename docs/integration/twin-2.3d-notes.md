@@ -45,3 +45,9 @@ residual ice is model state, not a measurable signal.
 * No physical sensor coordinates: the marker rail is a DOM list, not 3D pins (gate 4).
 * Software-GL browser tests only; hardware performance is not measured (gate 8).
 * Four-well preview unchanged (gate 7).
+
+## 5. Renderer switch
+
+* Default: enhanced 2.3D renderer (2.3C.1 hardware in close inspection, cross-section, marker rail, storyline).
+* `?twin=legacy` (or the `renderer="legacy"` prop) restores the verified 2.3B renderer with no 2.3C.1 hardware.
+* Patch 5 alone flips the default. Reverting only patch 5 returns to opt-in via `?twin=enhanced`.

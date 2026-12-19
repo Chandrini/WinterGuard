@@ -46,17 +46,17 @@ test('recovery check separates apparent from verified recovery',()=>{
   expect(recoveryCheck(synthetic(solve(c),'Missing data'),'branch-a',220,60)!.verdict).toMatch(/Unavailable/)
 })
 
-test('legacy stays default; enhanced wires 2.3C.1 hardware, section, rail and storyline',async({page})=>{
+test('legacy fallback keeps 2.3B; enhanced default wires 2.3C.1 hardware, section, rail and storyline',async({page})=>{
   test.setTimeout(90000)
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
-  await page.goto('/simulation-lab/landfill?verify=1')
+  await page.goto('/simulation-lab/landfill?twin=legacy&verify=1')
   await expect(page.getByTestId('landfill')).toBeVisible()
   await expect(page.getByRole('group',{name:'Novelty storyline'})).toHaveCount(0)
   await expect(page.locator('canvas')).toHaveAttribute('data-roots',/well-a=/,{timeout:20000})
   expect(await page.locator('canvas').getAttribute('data-roots')).not.toContain('hardware-2.3c.1')
 
-  await page.goto('/simulation-lab/landfill?twin=enhanced&verify=1')
+  await page.goto('/simulation-lab/landfill?verify=1')
   await page.getByRole('button',{name:'False recovery detection'}).click()
   await expect(page.getByTestId('recovery-verdict')).toHaveText(/FALSE RECOVERY/)
   await expect(page.getByTestId('phase-section')).toHaveAttribute('data-status','consistent')
@@ -79,7 +79,7 @@ test('legacy stays default; enhanced wires 2.3C.1 hardware, section, rail and st
 
 test('spatial lab flags the Severe overfill instead of drawing it',async({page})=>{
   test.setTimeout(120000)
-  await page.goto('/simulation-lab/spatial?twin=enhanced')
+  await page.goto('/simulation-lab/spatial')
   await expect(page.locator('.spatial[data-solved=true]')).toBeVisible({timeout:20000})
   await page.getByLabel('Spatial scenario').selectOption('Severe restriction')
   await expect(page.locator('.spatial[data-solved=true]')).toBeVisible({timeout:30000})
