@@ -1,0 +1,20 @@
+# Outstanding decisions and owner actions
+
+**Recommendation: submit for independent human review; withhold final acceptance.** Current status: CONDITIONALLY ACCEPTED — NOT FINALLY ACCEPTED. This is the decision backlog, not a set of already accepted waivers. No deployment or site-use decision is in scope.
+
+| ID | Decision and evidence | Accountable role | Required disposition |
+|---|---|---|---|
+| D-01 | Confirm both reviewers are qualified, have no implementation/remediation role and work independently. Distribute one archive, its digest and an immutable reference to the evidence. | Project owner | Blocking: record eligibility, scope, version and conflicts before sign-off. |
+| D-02 | Are the ENG-01 exception and phase/stream/wall conservation adequate across the intended regime? Reproduce the four historical stalls, non-convergence control and 30/60/120 s comparison. | Reviewer A | Blocking human confirmation. See [physics](physics-validation-and-conservation.md). |
+| D-03 | Are the ENG-02–05 approximations, tilted-film closure, sky/ground model, pressure datum and evidence binding acceptable for local hypothetical scenarios? | Reviewer A and owner | Review each original medium finding; require evidence of resolution or explicit, scoped disposition. |
+| D-04 | Are original ENG-06–11 limitations acceptable? Restricted-section diameter, constant latent heat, time resolution, bulk condensation, hypothetical risk defaults and reference gaps persist as review questions. | Reviewer A | Document scope, severity and unresolved impacts; no automatic closure based on regressions. |
+| D-05 | Does F1 cover the required local commit boundaries, including context exit and ambiguous delivery? | Reviewer B | Blocking human confirmation. Account for audit exhaustion, service interruption, replay and review invalidation. See [transactions](transaction-and-audit-review.md). |
+| D-06 | Does AV-01 preserve early error receipt under supported peers, and are the byte, elapsed-time and 16-reader cutoffs acceptable? | Reviewer B | Blocking reliability review. Exercise original cases, old-order control, disconnects, concurrent cleanup and platform portability. No promise for over-budget or disconnected senders. |
+| D-07 | Are local session, retention, F2 equivalence, partial F3 and API schema limits sufficient for this demonstration? | Reviewer B and owner | Explicit local-only disposition. Do not substitute dummy accounts for production identity or sampled structural checks for complete schema validation. |
+| D-08 | Hansville topology, calibrated gas/SCFM basis, thermal/water measurements, chronology and capacity evidence are missing. | Engineering authority | No network-wide or operational claim. Obtain evidence and separate validation before expanding scope. |
+| D-09 | Production controls including TLS, MFA, IdP, persistent session management, durable state, external audit retention and workload qualification are missing. | Deployment authority | Blocks deployment, not a request for additional features in this handoff. |
+| D-10 | Bind both human decisions, findings and closure evidence to the same source and delivery digests. | Authorized decision-maker | Blocking: complete the formal decision record (maintained separately) only after review and disposition. |
+
+The historical rejection and original severity register are preserved in `docs/phase2-review/independent-review/final-assessment.md` and `docs/phase2-review/independent-review/combined-findings.md`. The present recommendation concerns a different complete snapshot. There is no reported unaddressed failure in the final required test batch, but the outstanding human decisions still block final acceptance.
+
+If a reviewer raises a material defect, retain the report unchanged and open a new isolated remediation cycle from the reviewed tree. Record both positions if reviewers disagree; do not use either approval to override the other. Repeat affected verification and obtain approvals for the resulting exact version.

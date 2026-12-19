@@ -1,0 +1,4157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WinterGuard v2 operations: choose named request and response schemas by route",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "calibration": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "reference",
+            "valid_from",
+            "expires",
+            "uncertainty_si"
+          ],
+          "properties": {
+            "reference": {
+              "$ref": "#/$defs/id"
+            },
+            "valid_from": {
+              "$ref": "#/$defs/time"
+            },
+            "expires": {
+              "$ref": "#/$defs/time"
+            },
+            "uncertainty_si": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "measurement": {
+      "type": "object",
+      "required": [
+        "id",
+        "facility",
+        "sector",
+        "asset",
+        "sensor",
+        "event",
+        "stream",
+        "kind",
+        "provider",
+        "source",
+        "policy_ref",
+        "observed_at",
+        "ingested_at",
+        "raw",
+        "raw_unit",
+        "reported_basis",
+        "reported_quality",
+        "value",
+        "unit",
+        "basis",
+        "provenance",
+        "value_provenance",
+        "calibration",
+        "adapter",
+        "validation",
+        "version",
+        "replaces",
+        "method",
+        "payload_sha256",
+        "normalized_from"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/hash"
+        },
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "sector": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "sensor": {
+          "$ref": "#/$defs/id"
+        },
+        "event": {
+          "$ref": "#/$defs/id"
+        },
+        "stream": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/id"
+        },
+        "provider": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/time"
+        },
+        "ingested_at": {
+          "$ref": "#/$defs/time"
+        },
+        "raw": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_unit": {
+          "type": "string"
+        },
+        "reported_basis": {
+          "type": "string"
+        },
+        "reported_quality": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "REAL",
+            "GENERATED",
+            "SIMULATED"
+          ]
+        },
+        "value_provenance": {
+          "enum": [
+            "REAL",
+            "DERIVED",
+            "GENERATED",
+            "SIMULATED",
+            "UNAVAILABLE"
+          ]
+        },
+        "calibration": {
+          "$ref": "#/$defs/calibration"
+        },
+        "adapter": {
+          "enum": [
+            "VIRTUAL",
+            "MQTT",
+            "REST",
+            "CSV"
+          ]
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "type": "string"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "normalized_from": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 0
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "quality",
+        "flags",
+        "usable"
+      ],
+      "properties": {
+        "quality": {
+          "enum": [
+            "QUARANTINED",
+            "VALID",
+            "WATCH"
+          ]
+        },
+        "flags": {
+          "$ref": "#/$defs/flags"
+        },
+        "usable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "error"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "provenance": {
+      "enum": [
+        "REAL",
+        "DERIVED",
+        "GENERATED",
+        "SIMULATED",
+        "UNAVAILABLE"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "LAB",
+        "FIELD",
+        "ARCHIVE"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "absolute_pressure",
+        "atmosphere",
+        "blower_state",
+        "carbon_dioxide",
+        "flow",
+        "gas_humidity",
+        "gas_mass_flow",
+        "humidity",
+        "ice_mass",
+        "level",
+        "liquid_mass",
+        "methane",
+        "oxygen",
+        "pool_temperature",
+        "pressure",
+        "pressure_drop",
+        "soil",
+        "standard_flow",
+        "temperature",
+        "volume",
+        "wall",
+        "weather",
+        "wind"
+      ]
+    },
+    "speed": {
+      "enum": [
+        1,
+        2,
+        4
+      ]
+    },
+    "simulated": {
+      "const": "SIMULATED"
+    },
+    "quality_status": {
+      "enum": [
+        "HEALTHY",
+        "SUSPECT",
+        "STALE",
+        "FAILED",
+        "UNAVAILABLE",
+        "UNKNOWN"
+      ]
+    },
+    "stream_state": {
+      "enum": [
+        "CREATED",
+        "RUNNING",
+        "PAUSED",
+        "FINISHED",
+        "STOPPED",
+        "CANCELLED"
+      ]
+    },
+    "task_state": {
+      "enum": [
+        "ASSIGNED",
+        "ACCEPTED",
+        "IN_PROGRESS",
+        "SUBMITTED",
+        "UNDER_REVIEW",
+        "RETURNED",
+        "COMPLETED",
+        "SUPERSEDED"
+      ]
+    },
+    "run_state": {
+      "enum": [
+        "PREPARED",
+        "RUNNING",
+        "COMPLETED",
+        "UNAVAILABLE",
+        "FAILED",
+        "INTERRUPTED",
+        "CANCELLED"
+      ]
+    },
+    "policy": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "expected_variation": {
+          "type": "boolean"
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minimum": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 32
+        },
+        "window_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "jump_per_s": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recovery_count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 32
+        },
+        "recovery_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "communication_s": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "profile": {
+      "type": "object",
+      "required": [
+        "sensor",
+        "asset",
+        "kind",
+        "unit",
+        "basis",
+        "interval_s",
+        "freshness_s",
+        "role",
+        "uncertainty_si",
+        "calibration_s",
+        "points",
+        "low",
+        "high",
+        "diagnostics"
+      ],
+      "properties": {
+        "sensor": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "basis": {
+          "$ref": "#/$defs/id"
+        },
+        "interval_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "freshness_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "role": {
+          "$ref": "#/$defs/id"
+        },
+        "uncertainty_si": {
+          "type": "number",
+          "minimum": 0
+        },
+        "calibration_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31536000
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "diagnostics": {
+          "$ref": "#/$defs/policy"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "absolute_pressure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "absolute"
+              },
+              "unit": {
+                "enum": [
+                  "Pa",
+                  "kPa"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "atmosphere"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "local_station"
+              },
+              "unit": {
+                "enum": [
+                  "Pa",
+                  "hPa",
+                  "kPa"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "blower_state"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "running_feedback"
+              },
+              "unit": {
+                "enum": [
+                  "binary"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "carbon_dioxide"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "dry_mole"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "flow"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "dry_actual"
+              },
+              "unit": {
+                "enum": [
+                  "m3/s",
+                  "m3/h"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "gas_humidity"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "relative_gas"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "gas_mass_flow"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "wet_inlet"
+              },
+              "unit": {
+                "enum": [
+                  "kg/s"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "humidity"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "relative_air"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ice_mass"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "retained_ice"
+              },
+              "unit": {
+                "enum": [
+                  "kg"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "level"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "condensate_invert"
+              },
+              "unit": {
+                "enum": [
+                  "m",
+                  "mm"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "liquid_mass"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "condensate"
+              },
+              "unit": {
+                "enum": [
+                  "kg"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "methane"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "dry_mole"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "oxygen"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "dry_mole"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pool_temperature"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "liquid"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pressure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "gauge_local"
+              },
+              "unit": {
+                "enum": [
+                  "Pa",
+                  "kPa",
+                  "inH2O_4C"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pressure_drop"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "friction_drop"
+              },
+              "unit": {
+                "enum": [
+                  "Pa",
+                  "kPa"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "soil"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "burial_depth"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "standard_flow"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "standard_unconfirmed"
+              },
+              "unit": {
+                "enum": [
+                  "SCFM"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "temperature"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "gas"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "volume"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "condensate"
+              },
+              "unit": {
+                "enum": [
+                  "m3",
+                  "L",
+                  "USgal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "wall"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "pipe_wall"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "weather"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "air"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "wind"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "speed"
+              },
+              "unit": {
+                "enum": [
+                  "m/s",
+                  "km/h"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reading": {
+      "type": "object",
+      "required": [
+        "kind",
+        "unit",
+        "basis",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "basis": {
+          "$ref": "#/$defs/id"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "absolute_pressure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "absolute"
+              },
+              "unit": {
+                "enum": [
+                  "Pa",
+                  "kPa"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "atmosphere"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "local_station"
+              },
+              "unit": {
+                "enum": [
+                  "Pa",
+                  "hPa",
+                  "kPa"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "blower_state"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "running_feedback"
+              },
+              "unit": {
+                "enum": [
+                  "binary"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "carbon_dioxide"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "dry_mole"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "flow"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "dry_actual"
+              },
+              "unit": {
+                "enum": [
+                  "m3/s",
+                  "m3/h"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "gas_humidity"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "relative_gas"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "gas_mass_flow"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "wet_inlet"
+              },
+              "unit": {
+                "enum": [
+                  "kg/s"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "humidity"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "relative_air"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ice_mass"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "retained_ice"
+              },
+              "unit": {
+                "enum": [
+                  "kg"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "level"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "condensate_invert"
+              },
+              "unit": {
+                "enum": [
+                  "m",
+                  "mm"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "liquid_mass"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "condensate"
+              },
+              "unit": {
+                "enum": [
+                  "kg"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "methane"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "dry_mole"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "oxygen"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "dry_mole"
+              },
+              "unit": {
+                "enum": [
+                  "fraction",
+                  "%"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pool_temperature"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "liquid"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pressure"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "gauge_local"
+              },
+              "unit": {
+                "enum": [
+                  "Pa",
+                  "kPa",
+                  "inH2O_4C"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pressure_drop"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "friction_drop"
+              },
+              "unit": {
+                "enum": [
+                  "Pa",
+                  "kPa"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "soil"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "burial_depth"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "standard_flow"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "standard_unconfirmed"
+              },
+              "unit": {
+                "enum": [
+                  "SCFM"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "temperature"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "gas"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "volume"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "condensate"
+              },
+              "unit": {
+                "enum": [
+                  "m3",
+                  "L",
+                  "USgal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "wall"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "pipe_wall"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "weather"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "air"
+              },
+              "unit": {
+                "enum": [
+                  "K",
+                  "degC",
+                  "degF"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "wind"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "const": "speed"
+              },
+              "unit": {
+                "enum": [
+                  "m/s",
+                  "km/h"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "ref",
+        "type",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "PHOTO",
+            "DOCUMENT",
+            "FIELD_NOTE"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000000
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_virtual": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "sensors"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/profile"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_stream": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "id",
+        "scenario",
+        "sensors",
+        "speed",
+        "samples"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "scenario": {
+          "$ref": "#/$defs/id"
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "speed": {
+          "$ref": "#/$defs/speed"
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_tick": {
+      "type": "object",
+      "required": [
+        "operation_id"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_transition": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_change_speed": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "speed"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "$ref": "#/$defs/version"
+        },
+        "speed": {
+          "$ref": "#/$defs/speed"
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_fault": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "sensor",
+        "fault",
+        "value"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "$ref": "#/$defs/version"
+        },
+        "sensor": {
+          "$ref": "#/$defs/id"
+        },
+        "fault": {
+          "enum": [
+            "drop",
+            "missing",
+            "stale",
+            "invalid",
+            "implausible",
+            "stuck",
+            "jump",
+            "disagreement",
+            "clear"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "fault": {
+            "enum": [
+              "implausible",
+              "jump",
+              "disagreement"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "post_snapshot": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "target",
+        "as_of"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "$ref": "#/$defs/id"
+        },
+        "as_of": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_run": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "target",
+        "initial",
+        "scenario",
+        "weather_id",
+        "dt_s",
+        "steps",
+        "parameter_version"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "$ref": "#/$defs/id"
+        },
+        "initial": {
+          "$ref": "#/$defs/id"
+        },
+        "scenario": {
+          "enum": [
+            "S0",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5",
+            "baseline",
+            "cold",
+            "thaw",
+            "sensor_loss"
+          ]
+        },
+        "weather_id": {
+          "$ref": "#/$defs/id"
+        },
+        "dt_s": {
+          "enum": [
+            30,
+            60,
+            120
+          ]
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+        },
+        "parameter_version": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "target": {
+            "const": "network"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parameter_version": {
+            "const": "phase2-ENG01-05"
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "scenario": {
+            "enum": [
+              "S0",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "S5"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "scenario": {
+            "enum": [
+              "baseline",
+              "cold",
+              "thaw",
+              "sensor_loss"
+            ]
+          }
+        }
+      }
+    },
+    "post_assign": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "case",
+        "worker",
+        "due"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "$ref": "#/$defs/version"
+        },
+        "case": {
+          "$ref": "#/$defs/id"
+        },
+        "worker": {
+          "$ref": "#/$defs/id"
+        },
+        "due": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_reassign": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "worker",
+        "reason_ref"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "$ref": "#/$defs/version"
+        },
+        "worker": {
+          "$ref": "#/$defs/id"
+        },
+        "reason_ref": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_return_visit": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "reason_ref"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "$ref": "#/$defs/version"
+        },
+        "reason_ref": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_approve": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "case_version"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "$ref": "#/$defs/version"
+        },
+        "case_version": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "additionalProperties": false
+    },
+    "post_submit": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "at",
+        "safe",
+        "observation",
+        "answers",
+        "measurements",
+        "readings",
+        "evidence"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "$ref": "#/$defs/version"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "safe": {
+          "type": "boolean"
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "answers": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "additionalProperties": {
+            "enum": [
+              "OK",
+              "ISSUE",
+              "NOT_OBSERVED"
+            ]
+          }
+        },
+        "measurements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash"
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "readings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reading"
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stream_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "state",
+        "cycle",
+        "speed",
+        "provenance",
+        "owner",
+        "scenario",
+        "sensors",
+        "samples",
+        "counts",
+        "due",
+        "faults",
+        "last",
+        "profile_hash"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "state": {
+          "$ref": "#/$defs/stream_state"
+        },
+        "cycle": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speed": {
+          "$ref": "#/$defs/speed"
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        },
+        "owner": {
+          "$ref": "#/$defs/id"
+        },
+        "scenario": {
+          "$ref": "#/$defs/id"
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "counts": {
+          "type": "object"
+        },
+        "due": {
+          "type": "object"
+        },
+        "faults": {
+          "type": "object"
+        },
+        "last": {
+          "type": "object"
+        },
+        "profile_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "active_since": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "state",
+        "cycle",
+        "speed",
+        "provenance",
+        "at",
+        "job",
+        "counts",
+        "faults",
+        "transmitted",
+        "scenario"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "state": {
+          "$ref": "#/$defs/stream_state"
+        },
+        "cycle": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speed": {
+          "$ref": "#/$defs/speed"
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "job": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "counts": {
+          "type": "object"
+        },
+        "faults": {
+          "type": "object"
+        },
+        "transmitted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "scenario": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "generation": {
+      "type": "object",
+      "required": [
+        "scenario",
+        "stream",
+        "cycle",
+        "index",
+        "method",
+        "configuration",
+        "fault",
+        "provenance",
+        "uncertainty_si",
+        "speed"
+      ],
+      "properties": {
+        "scenario": {
+          "$ref": "#/$defs/id"
+        },
+        "stream": {
+          "$ref": "#/$defs/id"
+        },
+        "cycle": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "method": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration": {
+          "$ref": "#/$defs/hash"
+        },
+        "fault": {
+          "anyOf": [
+            {
+              "enum": [
+                "drop",
+                "missing",
+                "stale",
+                "invalid",
+                "implausible",
+                "stuck",
+                "jump",
+                "disagreement",
+                "clear"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        },
+        "uncertainty_si": {
+          "type": "number"
+        },
+        "speed": {
+          "$ref": "#/$defs/speed"
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": [
+        "sensor",
+        "asset",
+        "at",
+        "status",
+        "reasons",
+        "last_valid",
+        "last_valid_at",
+        "last_communication",
+        "evidence",
+        "policy",
+        "provenance",
+        "uncertainty",
+        "window"
+      ],
+      "properties": {
+        "sensor": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "status": {
+          "$ref": "#/$defs/quality_status"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "last_valid": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_valid_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_communication": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash"
+          },
+          "minItems": 0
+        },
+        "policy": {
+          "$ref": "#/$defs/id"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "uncertainty": {
+          "type": "string"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "arrival_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0
+        },
+        "peers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash"
+          },
+          "minItems": 0
+        },
+        "recovery": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/time"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "at",
+        "facility",
+        "asset",
+        "sector",
+        "source",
+        "scope",
+        "provenance",
+        "detail"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/hash"
+        },
+        "sequence": {
+          "$ref": "#/$defs/version"
+        },
+        "type": {
+          "enum": [
+            "ALERT_ACKNOWLEDGED",
+            "ALERT_GENERATED",
+            "ASSET_RISK_CHANGED",
+            "DIAGNOSTIC_CHANGED",
+            "INCIDENT_ASSIGNED",
+            "INCIDENT_CLOSED",
+            "INCIDENT_CREATED",
+            "INCIDENT_REVIEWED",
+            "INSPECTION_SUBMITTED",
+            "MEASUREMENT_DUPLICATE",
+            "MEASUREMENT_RECEIVED",
+            "MEASUREMENT_REJECTED",
+            "RECOVERY_PROPOSED",
+            "REVIEW_INVALIDATED",
+            "SENSOR_STALE",
+            "SIMULATION_CANCELLED",
+            "SIMULATION_COMPLETED",
+            "SIMULATION_CREATED",
+            "SIMULATION_FAILED",
+            "SIMULATION_STARTED",
+            "STREAM_CHANGED",
+            "STREAM_RECOVERED",
+            "TASK_CHANGED",
+            "VIRTUAL_REGISTERED",
+            "WEATHER_CLEARED",
+            "WEATHER_DECLARED"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "detail": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "audit_row": {
+      "type": "object",
+      "required": [
+        "seq",
+        "at",
+        "event",
+        "actor",
+        "detail",
+        "prev_hash",
+        "hash"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "event": {
+          "type": "string"
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detail": {
+          "type": "object"
+        },
+        "prev_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "hash": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "task_change": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "state",
+        "worker",
+        "at",
+        "subject",
+        "action",
+        "detail"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "state": {
+          "$ref": "#/$defs/task_state"
+        },
+        "worker": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "subject": {
+          "$ref": "#/$defs/id"
+        },
+        "action": {
+          "$ref": "#/$defs/id"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "task_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "case",
+        "state",
+        "version",
+        "asset",
+        "facility",
+        "worker",
+        "due",
+        "form",
+        "created",
+        "case_version",
+        "submission",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "case": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "$ref": "#/$defs/task_state"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "worker": {
+          "$ref": "#/$defs/id"
+        },
+        "due": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "form": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "created": {
+          "$ref": "#/$defs/time"
+        },
+        "case_version": {
+          "$ref": "#/$defs/version"
+        },
+        "submission": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "began": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "submitted": {
+      "type": "object",
+      "required": [
+        "case",
+        "task",
+        "asset",
+        "facility",
+        "worker",
+        "submitted_at",
+        "inspection_at",
+        "provenance",
+        "safe",
+        "checks",
+        "observation",
+        "evidence",
+        "readings",
+        "measurements",
+        "integrity"
+      ],
+      "properties": {
+        "case": {
+          "$ref": "#/$defs/id"
+        },
+        "task": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "worker": {
+          "$ref": "#/$defs/id"
+        },
+        "submitted_at": {
+          "$ref": "#/$defs/time"
+        },
+        "inspection_at": {
+          "$ref": "#/$defs/time"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "safe": {
+          "type": "boolean"
+        },
+        "checks": {
+          "type": "object"
+        },
+        "observation": {
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "readings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "measurements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "integrity": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "run_summary": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "state",
+        "snapshot",
+        "replay_of"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "state": {
+          "$ref": "#/$defs/run_state"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/hash"
+        },
+        "replay_of": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "status",
+        "snapshot",
+        "provenance"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "UNAVAILABLE",
+            "SIMULATED"
+          ]
+        },
+        "snapshot": {
+          "$ref": "#/$defs/hash"
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        }
+      },
+      "additionalProperties": true
+    },
+    "run_record": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "state",
+        "snapshot",
+        "replay_of",
+        "owner",
+        "created_at",
+        "configuration",
+        "model",
+        "scope",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "state": {
+          "$ref": "#/$defs/run_state"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/hash"
+        },
+        "replay_of": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owner": {
+          "$ref": "#/$defs/id"
+        },
+        "created_at": {
+          "$ref": "#/$defs/time"
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "model": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        },
+        "started_at": {
+          "$ref": "#/$defs/time"
+        },
+        "ended_at": {
+          "$ref": "#/$defs/time"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/report"
+        },
+        "result_digest": {
+          "$ref": "#/$defs/hash"
+        },
+        "case_links": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "COMPLETED",
+              "FAILED",
+              "UNAVAILABLE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "result",
+          "result_digest",
+          "ended_at"
+        ]
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "required": [
+        "run",
+        "scope",
+        "state",
+        "scenario",
+        "result_digest",
+        "provenance",
+        "shared_inputs",
+        "use"
+      ],
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "state": {
+          "const": "COMPLETED"
+        },
+        "scenario": {
+          "$ref": "#/$defs/id"
+        },
+        "result_digest": {
+          "$ref": "#/$defs/hash"
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        },
+        "shared_inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash"
+          },
+          "minItems": 1
+        },
+        "use": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "virtual_record": {
+      "type": "object",
+      "required": [
+        "sensor",
+        "profile",
+        "registered",
+        "policy"
+      ],
+      "properties": {
+        "sensor": {
+          "type": "object"
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "registered": {
+          "$ref": "#/$defs/time"
+        },
+        "policy": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "task_receipt": {
+      "type": "object",
+      "required": [
+        "id",
+        "case",
+        "state",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "case": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "$ref": "#/$defs/task_state"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stream_receipt": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "state",
+        "cycle",
+        "speed",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "state": {
+          "$ref": "#/$defs/stream_state"
+        },
+        "cycle": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speed": {
+          "$ref": "#/$defs/speed"
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        }
+      },
+      "additionalProperties": false
+    },
+    "intervention": {
+      "type": "object",
+      "required": [
+        "option",
+        "changed_inputs",
+        "comparison",
+        "effect",
+        "reason"
+      ],
+      "properties": {
+        "option": {
+          "type": "object"
+        },
+        "changed_inputs": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comparison": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effect": {
+          "enum": [
+            "UNAVAILABLE",
+            "MORE",
+            "LESS",
+            "UNCHANGED"
+          ]
+        },
+        "priority": {
+          "type": "string"
+        },
+        "ice_reduction_proxy_kg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "twin": {
+      "type": "object",
+      "required": [
+        "target",
+        "facility",
+        "scope",
+        "at",
+        "observations",
+        "diagnostics",
+        "holds",
+        "operating"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/id"
+        },
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "observations": {
+          "type": "object"
+        },
+        "diagnostics": {
+          "type": "object"
+        },
+        "holds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0
+        },
+        "operating": {
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/hash"
+        },
+        "config": {
+          "$ref": "#/$defs/hash"
+        },
+        "sensors": {
+          "type": "object"
+        },
+        "generated": {
+          "type": "object"
+        },
+        "topology": {
+          "type": "object"
+        },
+        "parameter_versions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0
+        },
+        "network_binding": {
+          "type": "string"
+        },
+        "limitation": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "registration": {
+      "type": "object",
+      "required": [
+        "registered",
+        "provenance",
+        "method"
+      ],
+      "properties": {
+        "registered": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        },
+        "method": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "virtual_page": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/virtual_record"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "stream_page": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stream_record"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "stream_history": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/frame"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "snapshot_receipt": {
+      "type": "object",
+      "required": [
+        "snapshot"
+      ],
+      "properties": {
+        "snapshot": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reading_detail": {
+      "type": "object",
+      "required": [
+        "measurement",
+        "generation"
+      ],
+      "properties": {
+        "measurement": {
+          "$ref": "#/$defs/measurement"
+        },
+        "generation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/generation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "health_history": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diagnostic"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "run_page": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/run_summary"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "run_comparison": {
+      "type": "object",
+      "required": [
+        "snapshot",
+        "before",
+        "after",
+        "configuration_changes",
+        "baseline",
+        "trial",
+        "delta_ice_kg",
+        "effect",
+        "provenance",
+        "uncertainty"
+      ],
+      "properties": {
+        "snapshot": {
+          "$ref": "#/$defs/hash"
+        },
+        "before": {
+          "$ref": "#/$defs/id"
+        },
+        "after": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_changes": {
+          "type": "object"
+        },
+        "baseline": {
+          "type": "object"
+        },
+        "trial": {
+          "type": "object"
+        },
+        "delta_ice_kg": {
+          "type": "number"
+        },
+        "effect": {
+          "enum": [
+            "LESS_ICE",
+            "MORE_ICE",
+            "UNCHANGED"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        },
+        "uncertainty": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "interventions": {
+      "type": "object",
+      "required": [
+        "run",
+        "snapshot",
+        "provenance",
+        "configuration",
+        "inputs",
+        "limitations",
+        "uncertainty",
+        "human_approval_required",
+        "approval",
+        "baseline",
+        "options"
+      ],
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/id"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/hash"
+        },
+        "provenance": {
+          "$ref": "#/$defs/simulated"
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/hash"
+              },
+              {
+                "$ref": "#/$defs/measurement"
+              }
+            ]
+          },
+          "minItems": 0
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0
+        },
+        "uncertainty": {
+          "type": "string"
+        },
+        "human_approval_required": {
+          "const": true
+        },
+        "approval": {
+          "const": "NOT_GRANTED"
+        },
+        "baseline": {
+          "type": "object"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/intervention"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "event_page": {
+      "type": "object",
+      "required": [
+        "items",
+        "cursor"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "cursor": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "audit_page": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset",
+        "intact"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/audit_row"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intact": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "task_page": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/task_record"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "task_detail": {
+      "type": "object",
+      "required": [
+        "task",
+        "changes",
+        "submission",
+        "current_evidence"
+      ],
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/task_record"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/task_change"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "submission": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/submitted"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        }
+      },
+      "additionalProperties": false
+    },
+    "task_history": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/task_change"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence_detail": {
+      "type": "object",
+      "required": [
+        "submission",
+        "hash"
+      ],
+      "properties": {
+        "submission": {
+          "$ref": "#/$defs/submitted"
+        },
+        "hash": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "case_analyses": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/analysis"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/audit_page"
+    },
+    {
+      "$ref": "#/$defs/case_analyses"
+    },
+    {
+      "$ref": "#/$defs/diagnostic"
+    },
+    {
+      "$ref": "#/$defs/error"
+    },
+    {
+      "$ref": "#/$defs/event"
+    },
+    {
+      "$ref": "#/$defs/event_page"
+    },
+    {
+      "$ref": "#/$defs/evidence_detail"
+    },
+    {
+      "$ref": "#/$defs/frame"
+    },
+    {
+      "$ref": "#/$defs/health_history"
+    },
+    {
+      "$ref": "#/$defs/interventions"
+    },
+    {
+      "$ref": "#/$defs/post_approve"
+    },
+    {
+      "$ref": "#/$defs/post_assign"
+    },
+    {
+      "$ref": "#/$defs/post_change_speed"
+    },
+    {
+      "$ref": "#/$defs/post_fault"
+    },
+    {
+      "$ref": "#/$defs/post_reassign"
+    },
+    {
+      "$ref": "#/$defs/post_return_visit"
+    },
+    {
+      "$ref": "#/$defs/post_run"
+    },
+    {
+      "$ref": "#/$defs/post_snapshot"
+    },
+    {
+      "$ref": "#/$defs/post_stream"
+    },
+    {
+      "$ref": "#/$defs/post_submit"
+    },
+    {
+      "$ref": "#/$defs/post_tick"
+    },
+    {
+      "$ref": "#/$defs/post_transition"
+    },
+    {
+      "$ref": "#/$defs/post_virtual"
+    },
+    {
+      "$ref": "#/$defs/reading_detail"
+    },
+    {
+      "$ref": "#/$defs/registration"
+    },
+    {
+      "$ref": "#/$defs/run_comparison"
+    },
+    {
+      "$ref": "#/$defs/run_page"
+    },
+    {
+      "$ref": "#/$defs/run_record"
+    },
+    {
+      "$ref": "#/$defs/run_summary"
+    },
+    {
+      "$ref": "#/$defs/snapshot_receipt"
+    },
+    {
+      "$ref": "#/$defs/stream_history"
+    },
+    {
+      "$ref": "#/$defs/stream_page"
+    },
+    {
+      "$ref": "#/$defs/stream_receipt"
+    },
+    {
+      "$ref": "#/$defs/stream_record"
+    },
+    {
+      "$ref": "#/$defs/task_detail"
+    },
+    {
+      "$ref": "#/$defs/task_history"
+    },
+    {
+      "$ref": "#/$defs/task_page"
+    },
+    {
+      "$ref": "#/$defs/task_receipt"
+    },
+    {
+      "$ref": "#/$defs/twin"
+    },
+    {
+      "$ref": "#/$defs/virtual_page"
+    }
+  ],
+  "x-basePath": "/v2/{facility}/",
+  "x-routes": [
+    {
+      "method": "GET",
+      "path": "virtual/{offset}/{limit}",
+      "request": null,
+      "response": "virtual_page",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "streams/{offset}/{limit}",
+      "request": null,
+      "response": "stream_page",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "streams/{stream}",
+      "request": null,
+      "response": "stream_record",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "streams/{stream}/{offset}/{limit}",
+      "request": null,
+      "response": "stream_history",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "measurements/{id}",
+      "request": null,
+      "response": "reading_detail",
+      "role": "sector"
+    },
+    {
+      "method": "GET",
+      "path": "diagnostics/{sensor}",
+      "request": null,
+      "response": "diagnostic",
+      "role": "sector"
+    },
+    {
+      "method": "GET",
+      "path": "diagnostics/{sensor}/{offset}/{limit}",
+      "request": null,
+      "response": "health_history",
+      "role": "sector"
+    },
+    {
+      "method": "GET",
+      "path": "twin/{target}",
+      "request": null,
+      "response": "twin",
+      "role": "sector or duty; network duty only"
+    },
+    {
+      "method": "GET",
+      "path": "snapshots/{id}",
+      "request": null,
+      "response": "twin",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "runs/{offset}/{limit}",
+      "request": null,
+      "response": "run_page",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "runs/{run}",
+      "request": null,
+      "response": "run_record",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "runs/{run}/compare/{other}",
+      "request": null,
+      "response": "run_comparison",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "runs/{run}/interventions",
+      "request": null,
+      "response": "interventions",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "cases/{case}/analyses/{offset}/{limit}",
+      "request": null,
+      "response": "case_analyses",
+      "role": "sector"
+    },
+    {
+      "method": "GET",
+      "path": "events/{cursor}/{limit}",
+      "request": null,
+      "response": "event_page",
+      "role": "sector filtered; task-only staff see current task updates"
+    },
+    {
+      "method": "GET",
+      "path": "feed/{cursor}",
+      "request": null,
+      "response": "event",
+      "role": "sector filtered; task-only staff see current task updates (SSE data frame)"
+    },
+    {
+      "method": "GET",
+      "path": "audit/{offset}/{limit}",
+      "request": null,
+      "response": "audit_page",
+      "role": "duty"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/{offset}/{limit}",
+      "request": null,
+      "response": "task_page",
+      "role": "task reader"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/{task}",
+      "request": null,
+      "response": "task_detail",
+      "role": "task reader"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/{task}/{offset}/{limit}",
+      "request": null,
+      "response": "task_history",
+      "role": "task reader"
+    },
+    {
+      "method": "GET",
+      "path": "tasks/{task}/evidence/{hash}",
+      "request": null,
+      "response": "evidence_detail",
+      "role": "task reader"
+    },
+    {
+      "method": "POST",
+      "path": "virtual",
+      "request": "post_virtual",
+      "response": "registration",
+      "role": "duty LAB"
+    },
+    {
+      "method": "POST",
+      "path": "streams",
+      "request": "post_stream",
+      "response": "stream_receipt",
+      "role": "duty LAB"
+    },
+    {
+      "method": "POST",
+      "path": "snapshots",
+      "request": "post_snapshot",
+      "response": "snapshot_receipt",
+      "role": "duty"
+    },
+    {
+      "method": "POST",
+      "path": "runs",
+      "request": "post_run",
+      "response": "run_summary",
+      "role": "duty"
+    },
+    {
+      "method": "POST",
+      "path": "tasks",
+      "request": "post_assign",
+      "response": "task_receipt",
+      "role": "duty"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/cancel",
+      "request": "post_transition",
+      "response": "stream_receipt",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/fault",
+      "request": "post_fault",
+      "response": "stream_receipt",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/pause",
+      "request": "post_transition",
+      "response": "stream_receipt",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/restart",
+      "request": "post_transition",
+      "response": "stream_receipt",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/resume",
+      "request": "post_transition",
+      "response": "stream_receipt",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/speed",
+      "request": "post_change_speed",
+      "response": "stream_receipt",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/start",
+      "request": "post_transition",
+      "response": "stream_receipt",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/stop",
+      "request": "post_transition",
+      "response": "stream_receipt",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "streams/{stream}/tick",
+      "request": "post_tick",
+      "response": "frame",
+      "role": "duty LAB stream owner"
+    },
+    {
+      "method": "POST",
+      "path": "runs/{run}/cancel",
+      "request": "post_transition",
+      "response": "run_summary",
+      "role": "duty"
+    },
+    {
+      "method": "POST",
+      "path": "runs/{run}/replay",
+      "request": "post_transition",
+      "response": "run_summary",
+      "role": "duty"
+    },
+    {
+      "method": "POST",
+      "path": "runs/{run}/start",
+      "request": "post_transition",
+      "response": "run_summary",
+      "role": "duty"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/{task}/accept",
+      "request": "post_transition",
+      "response": "task_receipt",
+      "role": "worker"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/{task}/approve",
+      "request": "post_approve",
+      "response": "task_receipt",
+      "role": "case owner"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/{task}/begin",
+      "request": "post_transition",
+      "response": "task_receipt",
+      "role": "worker"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/{task}/reassign",
+      "request": "post_reassign",
+      "response": "task_receipt",
+      "role": "duty"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/{task}/return",
+      "request": "post_return_visit",
+      "response": "task_receipt",
+      "role": "case owner"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/{task}/review",
+      "request": "post_transition",
+      "response": "task_receipt",
+      "role": "case owner"
+    },
+    {
+      "method": "POST",
+      "path": "tasks/{task}/submit",
+      "request": "post_submit",
+      "response": "task_receipt",
+      "role": "worker"
+    }
+  ],
+  "$comment": "One document for the additive routes. $defs are normative by path. SSE entries describe each data line, not the whole wire encoding. Domain and authority checks run server-side."
+}

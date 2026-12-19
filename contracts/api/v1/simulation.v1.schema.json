@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "winterguard/api/v1/simulation.v1.schema.json",
+  "x-api-version": "v1",
+  "title": "Forecast simulation request v1 (duty supervision, active extreme weather)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "idempotency_key"
+  ],
+  "properties": {
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "target": {
+      "enum": [
+        "hansville",
+        "synthetic_regression"
+      ]
+    },
+    "scenario_id": {
+      "enum": [
+        "scenario_0_normal_winter_baseline",
+        "scenario_1_condensate_accumulation",
+        "scenario_2_extreme_cold",
+        "scenario_3_ice_restriction",
+        "scenario_4_blower_failure",
+        "scenario_5_temp_sensor_failure"
+      ]
+    },
+    "forecast_twin": {
+      "const": true
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25
+    },
+    "prior_ineffective_actions": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
+    },
+    "prior_spent_energy_j": {
+      "type": "number",
+      "minimum": 0
+    },
+    "hypothetical_params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hypothetical_tank_rate_gal_day": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "hypothetical_ambient_c": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 20
+        },
+        "hypothetical_k_restriction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "hypothetical_suction_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

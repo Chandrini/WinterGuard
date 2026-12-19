@@ -1,0 +1,9 @@
+# ENG-03 — Long-wave exchange at the outer surface
+
+**Resolved for exposed pipe with an explicit boundary.** Previously exposed sections saw convection only. `physics/thermal/radiation.py` supplies a gray diffuse sky/ground boundary; `physics/thermal/model.py` solves the massless outer skin with the implicit wall/pool energy balance. Outward is positive. With \(F_g=1-F_s\),
+
+\[Q_r=\epsilon\sigma A\,[F_s(T_s^4-T_{sky}^4)+F_g(T_s^4-T_g^4)].\]
+
+Use kelvin, SI area, and \(\sigma=5.670374419\times10^{-8}\) W/(m² K⁴). Factored differences avoid subtracting nearly equal fourth powers. With insulation, its cylindrical resistance \(\ln(D_{out}/D_{pipe})/(2\pi k L)\) is added once in series with the pipe wall. Convection and radiation act in parallel at that same outer area, *not* at the inner pipe temperature. Iterate the factored secant coefficients and wall temperature until the skin iterate changes by less than \(10^{-11}\) K. Net environmental heat is counted once; component watts and skin temperature are available for checking. Buried sections stay on the soil model. Omitted boundary is explicitly labelled convection-only, not a claim of zero natural radiation.
+
+**Assumptions and evidence.** The synthetic outdoor cases prescribe emissivity 0.9, equal sky and ground views, ground at air temperature, and effective sky 8 K below air. These values are not inferred cloud conditions. Insulation defaults to absent. For a 295 K initial exposed wall in 255 K air, convection-only removed 2,901.86 W. With the supplied radiant boundary the bare skin was 281.28 K and removed 3,383.08 W in total, including 681.81 W radiation. With a 50 mm, 0.04 W/(m K) jacket the skin was 255.51 K and total loss 213.63 W. `RadiationTests` checks both signs, zero area, zero emissivity, quartic sensitivity, buried exclusion, jacket resistance and component-vs-total heat. No sky radiation was synthesized for Hansville.

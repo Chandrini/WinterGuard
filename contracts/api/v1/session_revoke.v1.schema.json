@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "winterguard/api/v1/session_revoke.v1.schema.json",
+  "x-api-version": "v1",
+  "title": "Revoke current session",
+  "type": "object",
+  "required": [],
+  "properties": {},
+  "additionalProperties": false
+}
