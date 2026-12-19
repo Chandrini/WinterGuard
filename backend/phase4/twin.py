@@ -1,5 +1,6 @@
 """Frozen as-known observations, evidence gates and managed runs of inherited solvers."""
 from types import SimpleNamespace
+from simulation.engine import LabExperiment
 from uuid import uuid4
 
 from backend.limits import encoded_size
@@ -11,6 +12,7 @@ from backend.phase3.monitoring import assess, signals
 from backend.phase3.topology import fixture_graph
 from .diagnostics import as_known, channel_rows
 from .events import emit
+from .advisory import evaluate
 
 
 def view(store, snap):
@@ -190,7 +192,12 @@ def create(api, actor, data, now, previous=None, *, archive=False):
         require(type(config['dt_s']) is int and config['dt_s'] in (30, 60, 120)
                 and type(config['steps']) is int and 1 <= config['steps'] <= (10 if network else 40))
         if network:
-            require(config['scenario'] in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5') and config['parameter_version'] == 'phase2-ENG01-05')
+            require(config['parameter_version'] == 'phase2-ENG01-05')
+            if config['scenario'] == LabExperiment.SHUTDOWN.value:
+                require(store.site.scope == 'LAB', 403, 'LAB_ONLY')
+                require(config['steps'] >= 2)
+            else:
+                require(config['scenario'] in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5'))
         else:
             require(config['scenario'] in FORCINGS)
         snap_id = config['initial']
@@ -304,7 +311,7 @@ def compare(first, second):
                 provenance='SIMULATED', uncertainty='Conditional on registered model and forcing; not an approval or safety claim.')
 
 
-def interventions(run):
+def interventions(run, store, now):
     """Show only counterfactuals actually evaluated by an inherited solver."""
     require(not _archive_run(run), 409, 'UNSUPPORTED_ANALYSIS')
     require(run['state'] == 'COMPLETED', 409, 'RUN_INCOMPLETE')
@@ -313,10 +320,16 @@ def interventions(run):
                 configuration=run['configuration'], inputs=result['inputs'],
                 limitations=result['limitations'], uncertainty=result['uncertainty'],
                 human_approval_required=True, approval='NOT_GRANTED')
+    original = store.snapshots[run['snapshot']]
+    current = capture(store, original['target'], now)
+    weather = active(store, run['configuration']['weather_id'], now)
+    root.update(evaluate(run, original, current, weather, now))
+    expired = bool(root['invalidation_reasons'])
     if run['configuration']['target'] == 'network':
         # Ranking is qualitative. Never present the intact branch as the result of a repair.
         return dict(root, baseline=result['series']['trial'][-1], options=[
-            dict(option=o, changed_inputs=None, comparison=None, effect='UNAVAILABLE',
+            dict(option=(dict(o, feasible=False, withheld_reason='Expired: refresh inputs and replan.')
+                         if expired else o), changed_inputs=None, comparison=None, effect='UNAVAILABLE',
                  reason='Phase 2 advisory only; no intervention-specific network solve.')
             for o in result['alternatives']['options']])
     options = []
@@ -326,7 +339,7 @@ def interventions(run):
         if after is not None:
             changes = dict(removed_kg=after['removed_kg'], removed_enthalpy_j=after['removed_enthalpy_j'])
         options.append(dict(option=option['option'], changed_inputs=changes, comparison=after,
-                            effect=option['effect_on_modelled_ice'], priority=option['priority'],
+                            effect=option['effect_on_modelled_ice'], priority=None if expired else option['priority'],
                             ice_reduction_proxy_kg=option['ice_reduction_proxy_kg'],
                             reason=option['uncertainty']))
     return dict(root, baseline=result['result'], options=options)

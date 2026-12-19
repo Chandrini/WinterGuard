@@ -1845,6 +1845,7 @@
             "S3",
             "S4",
             "S5",
+            "lab_blower_shutdown_transition",
             "baseline",
             "cold",
             "thaw",
@@ -1895,10 +1896,13 @@
               "S2",
               "S3",
               "S4",
-              "S5"
+              "S5",
+              "lab_blower_shutdown_transition"
             ]
           }
-        }
+        },
+        "if": {"properties": {"scenario": {"const": "lab_blower_shutdown_transition"}}},
+        "then": {"properties": {"steps": {"minimum": 2}}}
       },
       "else": {
         "properties": {
@@ -3497,6 +3501,64 @@
         },
         "human_approval_required": {
           "const": true
+        },
+        "evaluated_at": {
+          "type": "string"
+        },
+        "advisory_status": {
+          "enum": [
+            "REPLAN_REQUIRED",
+            "REVIEW_ONLY"
+          ]
+        },
+        "invalidation_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "heating": {
+          "type": "object",
+          "required": [
+            "status",
+            "reason",
+            "authorized",
+            "asset",
+            "channels",
+            "required_checks"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "HEATING_ALLOWED_WITHIN_BOUNDS",
+                "HEATING_WITHHELD",
+                "REQUIRED_INPUT_MISSING",
+                "BOUNDS_UNAVAILABLE"
+              ]
+            },
+            "authorized": {
+              "const": false
+            },
+            "asset": {
+              "type": "string"
+            },
+            "channels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "required_checks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         },
         "approval": {
           "const": "NOT_GRANTED"

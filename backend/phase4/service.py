@@ -191,7 +191,7 @@ class Phase4API(Phase3API):
             return _page([v for v in s.frames.values() if v['id'] == tail[0]], *tail[1:])
         if name == 'runs' and len(tail) == 2 and tail[1] == 'interventions':
             require(tail[0] in s.runs, 404, 'NOT_FOUND')
-            return twin.interventions(s.runs[tail[0]])
+            return twin.interventions(s.runs[tail[0]], s, now)
         if len(tail) == 2:
             records = [twin.summary(x) for x in s.runs.values()] if name == 'runs' else list(s.streams.values())
             return _page(records, *tail)

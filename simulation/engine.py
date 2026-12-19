@@ -34,6 +34,10 @@ from physics.thermal.radiation import RadiationBoundary
 from physics.thermal import extract_blower_temp_rises, screen_hansville_thermal_records
 
 
+class LabExperiment(str, Enum):
+    SHUTDOWN = 'lab_blower_shutdown_transition'
+
+
 class ScenarioId(str, Enum):
     """Approved Phase 2 winter scenario suite."""
 
@@ -63,9 +67,9 @@ class HansvilleScenarioResult:
 
 @dataclass(frozen=True)
 class CoupledScenarioComparison:
-    """Baseline vs disrupted comparison on SyntheticRegressionFacility at identical forcing."""
+    """Baseline vs disrupted comparison on SyntheticRegressionFacility."""
 
-    scenario_id: ScenarioId
+    scenario_id: ScenarioId | LabExperiment
     facility_id: str
     baseline_steps: tuple[CoupledStepResult, ...]
     disrupted_steps: tuple[CoupledStepResult, ...]
@@ -397,14 +401,14 @@ def observe_coupled_state(state: CoupledState, masked: frozenset = frozenset(), 
 
 
 def run_synthetic_coupled_scenario(
-    scenario_id: ScenarioId,
+    scenario_id: ScenarioId | LabExperiment,
     synthetic: SyntheticRegressionFacility | None = None,
     *,
     steps: int = 3,
     dt_s: float = 60.0,
     station_pressures_pa: dict | None = None,
 ) -> CoupledScenarioComparison:
-    """Run intact vs disrupted coupled comparison at identical forcing on SyntheticRegressionFacility."""
+    """Use the same coupled stepper for both sequences, varying declared boundaries only."""
     if type(steps) is not int or steps < 1:
         raise ValueError("steps must be a positive integer")
     fac = build_synthetic_regression_facility() if synthetic is None else synthetic
@@ -484,17 +488,29 @@ def run_synthetic_coupled_scenario(
 
     base_atm = atmosphere_for(base_kwargs)
     dis_atm = atmosphere_for(disrupted_kwargs)
-    if scenario_id == ScenarioId.SCENARIO_4_BLOWER_FAILURE:
+    shutdown = scenario_id == LabExperiment.SHUTDOWN
+    if shutdown:
+        if steps < 2:
+            raise ValueError('shutdown needs both a powered and a passive interval')
+        label = 'LAB blower suction removed after first interval; passive vent, production continues'
+        hypothetical.update(
+            transition_at_s=dt_s, initial_blower_pa=base_kwargs['fixed_pressures_pa']['blower'],
+            production_kg_s=dict(base_kwargs['nodal_mass_sources_kg_s']),
+            boundary_scope='ASSUMED passive outlet, no line pack, no other equipment trip or restart',
+            gravity_drain_kg_s_by_pipe=base_kwargs['gravity_drain_kg_s_by_pipe'],
+            pump_out_kg_s_by_drain=base_kwargs['pump_out_kg_s_by_drain'])
+    if shutdown or scenario_id == ScenarioId.SCENARIO_4_BLOWER_FAILURE:
         disrupted_kwargs['fixed_pressures_pa'] = {'blower': dis_atm['blower']}
         hypothetical['atmosphere_pa'] = dis_atm['blower']
     hypothetical['atmosphere_method'] = 'station pressure where supplied; otherwise local isothermal column from blower datum'
     hypothetical['supplied_node_station_pressures_pa'] = dict(station_pressures_pa or {})
 
-    def _run_seq(kwargs: dict) -> tuple[CoupledStepResult, ...]:
+    def _run_seq(kwargs: dict, *, transition=False) -> tuple[CoupledStepResult, ...]:
         results = []
         state: CoupledState | None = None
         for index in range(steps):
-            call = dict(kwargs)
+            # The passive interval inherits the accepted powered state, not a reset.
+            call = dict(base_kwargs if transition and index == 0 else kwargs)
             if index > 0:
                 call.pop("initial_pipe_liquid_kg", None)
                 call.pop("initial_pool_temp_k", None)
@@ -506,7 +522,7 @@ def run_synthetic_coupled_scenario(
         return tuple(results)
 
     base_seq = _run_seq(base_kwargs)
-    dis_seq = _run_seq(disrupted_kwargs)
+    dis_seq = _run_seq(disrupted_kwargs, transition=shutdown)
     p_deltas, m_deltas = {}, {}
     unaffected_ok = False
     base_obs = dis_obs = {}

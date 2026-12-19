@@ -143,7 +143,10 @@ s = api.store
 print(len(s.observations),s.streams['winter']['state'],s.verify_audit_chain()[0])
 s.close()
 """
-        process = subprocess.run([sys.executable, '-B', '-c', script, str(self.path)], capture_output=True, text=True, timeout=10)
+        # Exercise a fresh stdlib-only restore without unrelated site startup hooks.
+        process = subprocess.run(
+            [sys.executable, '-S', '-B', '-c', script, str(self.path)],
+            capture_output=True, text=True, timeout=10)
         self.assertEqual(process.returncode, 0, process.stderr)
         self.assertEqual(process.stdout.strip(), '1 PAUSED True')
 

@@ -6,6 +6,7 @@ from backend.store import to_json_safe, utc_text
 from physics.network.coupled import scale_aware_energy_tolerance_j, scale_aware_mass_tolerance_kg
 from physics.thermal.model import (FREEZING_POINT_K, FUSION_LATENT_J_KG, LIQUID_WATER_CP_J_KG_K,
                                    solve_pool_enthalpy_implicit)
+from simulation.engine import LabExperiment
 from simulation import ScenarioId, run_synthetic_coupled_scenario, assess_risk, compare_interventions
 from .model import digest, identifier, number
 from .monitoring import signals, synced
@@ -160,11 +161,13 @@ def component(store, asset, now, parameters, options, scenario, dt, steps, *, st
 
 def regression_scenario(store, scenario, dt, steps, *, station_pressures=None, trace=None):
     """Intact/disrupted Phase 2 equations. The independent fixture never consumes site observations."""
-    if store.site.scope != 'LAB' or scenario not in tuple(f'S{i}' for i in range(6)):
+    if store.site.scope != 'LAB' or scenario not in (*[f'S{i}' for i in range(6)], LabExperiment.SHUTDOWN.value):
         raise ValueError('LAB-only scenario')
     if type(steps) is not int or not 1 <= steps <= 10 or type(dt) is not int or dt not in (30, 60, 120):
         raise ValueError('unsupported time bounds')
-    result = run_synthetic_coupled_scenario(list(ScenarioId)[int(scenario[1])], store.synthetic,
+    selection = (LabExperiment.SHUTDOWN if scenario == LabExperiment.SHUTDOWN.value
+                 else list(ScenarioId)[int(scenario[1])])
+    result = run_synthetic_coupled_scenario(selection, store.synthetic,
                                             steps=steps, dt_s=dt, station_pressures_pa=station_pressures)
     report = dict(facility=store.synthetic.facility_id, scope='SEPARATE_REGRESSION_NETWORK', inputs=[],
                   provenance='SIMULATED', model='phase2-coupled', parameter_version='phase2-ENG01-05',

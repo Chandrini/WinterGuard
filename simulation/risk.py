@@ -6,7 +6,7 @@ from enum import Enum
 
 from physics.data import DataClass, UnavailableResult
 
-from .engine import CoupledScenarioComparison, HansvilleScenarioResult, ScenarioId
+from .engine import CoupledScenarioComparison, HansvilleScenarioResult, LabExperiment, ScenarioId
 
 
 NUMERICAL_RELATIVE_TOLERANCE = 1e-9
@@ -327,11 +327,16 @@ def compare_interventions(
     )
 
     raw_candidates: list[tuple[str, float, str, str | None]] = []
-    if result.scenario_id == ScenarioId.SCENARIO_4_BLOWER_FAILURE:
+    if result.scenario_id == LabExperiment.SHUTDOWN:
         raw_candidates = [
-            ("restore_or_switch_blower", 1.5e6, "Restore redundant blower suction to restore vacuum.", None),
+            ("inspect_blower_compound_power_and_valves", 0.0,
+             "Review blower status and vent boundary; no restart authorized.", None),
+        ]
+    elif result.scenario_id == ScenarioId.SCENARIO_4_BLOWER_FAILURE:
+        raw_candidates = [
+            ("restore_or_switch_blower", 1.5e6, "Review restoration only if redundancy and safe access are verified.", None),
             ("inspect_blower_compound_power_and_valves", 0.0, "Verify electrical/VFD/valve status at BLOWER-COMP.", None),
-            ("adjust_extraction_valve", 0.0, "Balance remaining suction on unaffected branches.", None),
+            ("adjust_extraction_valve", 0.0, "Review remaining suction and valve constraints. No adjustment authorized.", None),
         ]
     elif result.scenario_id == ScenarioId.SCENARIO_5_TEMP_SENSOR_FAILURE:
         raw_candidates = [
@@ -348,12 +353,12 @@ def compare_interventions(
         heating_withheld = (
             "Withheld: Hansville pipe wall/cover properties and thermal profile are UNAVAILABLE."
             if missing_thermal_evidence
-            else None
+            else "Withheld: verified heating equipment and safety bounds are unavailable."
         )
         raw_candidates = [
             ("inspect_drain_trap_and_sump", 0.0, "Field check condensate trap/sump drainage without assuming blockage.", None),
-            ("schedule_vac_truck_haul", 0.0, "Reduce condensate inventory when storage approaches capacity.", None),
-            ("targeted_pipe_heating", 5.0e5, "Apply controlled heating where thermal profile is verified.", heating_withheld),
+            ("schedule_vac_truck_haul", 0.0, "Review haul feasibility subject to storage, access and operator checks.", None),
+            ("targeted_pipe_heating", 5.0e5, "Thermal review only. No heating authorization.", heating_withheld),
         ]
     else:
         raw_candidates = [
