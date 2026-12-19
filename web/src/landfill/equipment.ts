@@ -11,7 +11,7 @@ const up=new T.Vector3(0,1,0)
 const tau=Math.PI*2
 
 // Bake fittings into one geometry per finish per asset, retaining the asset root for picking.
-export function build(a:Asset, fittingsOnly=false){
+export function build(a:Asset, fittingsOnly=false, skipLineFlanges=false){
   const batches:T.BufferGeometry[][]=[[],[]]
   const group=new T.Group()
   group.name=a.id
@@ -58,8 +58,7 @@ export function build(a:Asset, fittingsOnly=false){
       const prev=segment.v1,to=segment.v2,d=to.clone().sub(prev).normalize()
       const len=prev.distanceTo(to)
       if(len<.28||a.id==='lr-01'&&Math.abs(d.x)>.99&&prev.y<2)return
-      const n=Math.ceil(len/3.8)
-      for(let j=0;j<n;j++)flange(prev.clone().lerp(to,(j+.5)/n),d,r)
+      if(!skipLineFlanges)for(const seat of segmentSeats(a,prev,to))flange(seat.position,d,r)
       if(a.id==='ld-01'){
         for(let s=.12;s<len;s+=.29){
           const p=prev.clone().addScaledVector(d,s)
@@ -232,4 +231,17 @@ export function pipePath(a:Asset){
       }
     }
     return path
+}
+
+// Service seats of the procedural line flanges: segment midpoints after the
+// display trim, exactly where 2.3B draws them. Illustrative, not surveyed joints.
+function segmentSeats(a:Asset,prev:T.Vector3,to:T.Vector3){
+  const d=to.clone().sub(prev).normalize(),len=prev.distanceTo(to)
+  if(len<.28||a.id==='lr-01'&&Math.abs(d.x)>.99&&prev.y<2)return []
+  const n=Math.ceil(len/3.8)
+  return Array.from({length:n},(_,j)=>({position:prev.clone().lerp(to,(j+.5)/n),direction:d.clone()}))
+}
+export function flangeSeats(a:Asset){
+  if(!a.route)return []
+  return pipePath(a).curves.flatMap(segment=>segment instanceof T.LineCurve3?segmentSeats(a,segment.v1,segment.v2):[])
 }

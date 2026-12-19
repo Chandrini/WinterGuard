@@ -10,7 +10,8 @@ import {Environment,Lightformer,OrbitControls} from '@react-three/drei'
 import type {OrbitControls as Orbit} from 'three-stdlib'
 import * as T from 'three'
 import {focus,type Asset,type Point} from './site'
-import {Equipment} from './Vector'
+import {Equipment,NeckCollar} from './Vector'
+import {RendererContext,rendererFromUrl,useEnhanced,type Renderer} from '../digital-twin/vector/mode'
 import {composition} from './layout'
 import '../shared/tokens.css'
 import {Ground} from './Ground'
@@ -99,6 +100,8 @@ export interface DigitalTwinProps {
   onScenarioChange?:(scenario:Scenario)=>void
   onPlaybackChange?:(state:Playback)=>void
   onNavigate?:(destination:'incident'|'monitor',id?:string)=>void
+  /** Host override for the renderer. Defaults to the `?twin=` URL switch. */
+  renderer?:Renderer
 }
 export default function DigitalTwin(props:DigitalTwinProps){
   const adapter=props.provider??source
@@ -115,9 +118,12 @@ export default function DigitalTwin(props:DigitalTwinProps){
   const incident=props.selectedIncidentId
   const requested=props.selectedAssetId??(incident?props.resolveIncident?.(incident):undefined)
   if(incident&&!requested)return <p role="alert">Incident mapping unavailable</p>
-  return loaded?.adapter===adapter?<Workspace base={loaded.run} adapter={adapter} host={props} requested={requested}/>:<p role="status">Preparing synthetic network…</p>
+  return <RendererContext.Provider value={props.renderer??rendererFromUrl()}>
+    {loaded?.adapter===adapter?<Workspace base={loaded.run} adapter={adapter} host={props} requested={requested}/>:<p role="status">Preparing synthetic network…</p>}
+  </RendererContext.Provider>
 }
 function Workspace({base,adapter,host,requested}:{base:SpatialRun;adapter:NetworkProvider;host:DigitalTwinProps;requested?:string}){
+  const enhanced=useEnhanced()
   const [scenario,setScenario]=useState<Scenario>(host.scenario??'Cold snap')
   useEffect(()=>{if(host.scenario)setScenario(host.scenario)},[host.scenario])
   const [preview,setPreview]=useState(false)
@@ -228,7 +234,8 @@ function Workspace({base,adapter,host,requested}:{base:SpatialRun;adapter:Networ
           {!preview&&list.filter(a=>net.series[a.id]).map(a=><Pipeline key={a.id} asset={a} net={net} mode={mode}
             t={t} pin={pin} open={open===a.id} select={u=>pick(a,u)}/>)}
           <pointLight position={[15,3.03,-.2]} intensity={5} distance={5} color="#ffe1aa"/>
-          {list.map(a=><Equipment key={a.id} asset={a} concept={preview} active={a===(preview?concept:selected)} choose={()=>preview?setConcept(a):pick(a)}/>)}
+          {list.map(a=><Equipment key={a.id} asset={a} concept={preview} active={a===(preview?concept:selected)} close={enhanced&&open===a.id} choose={()=>preview?setConcept(a):pick(a)}/>)}
+          {enhanced&&!preview&&!top&&(open==='branch-a'||pose.target?.id==='trap-a')&&<NeckCollar trap={net.geometry.find(g=>g.id==='trap-a')!}/>}
         </Suspense>
       </Canvas>
       {!preview&&<><svg className="site-flow" aria-hidden="true"><path fill="none" stroke="#8cfbff" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"/></svg>
