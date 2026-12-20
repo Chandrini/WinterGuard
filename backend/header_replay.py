@@ -1,4 +1,5 @@
 """Isolated, bounded cloud evidence for the synthetic demo-landfill header only."""
+from contextlib import closing
 from datetime import datetime, timezone
 import re
 import sqlite3
@@ -8,7 +9,7 @@ import time
 class HeaderReplay:
     def __init__(self, path):
         self.path = path
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("""CREATE TABLE IF NOT EXISTS samples(
                 run TEXT PRIMARY KEY, started INTEGER, initial INTEGER,
                 received INTEGER, final INTEGER, elapsed INTEGER)""")
@@ -29,7 +30,7 @@ class HeaderReplay:
                 row.get('at') != ('2026-01-01T00:01:00Z' if alarm else '2026-01-01T00:00:00Z')):
             return 422, {}
         now = int(time.time())
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('BEGIN IMMEDIATE')
             db.execute('DELETE FROM samples WHERE started < ?', (now-86400,))
             prior = db.execute('SELECT started,final FROM samples WHERE run=?', (run,)).fetchone()
@@ -50,7 +51,7 @@ class HeaderReplay:
         return 201, {'status': 'alarm' if alarm else 'normal', 'run': run}
 
     def latest(self):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             row = db.execute('''SELECT run,initial,final,elapsed,received FROM samples
                 WHERE received >= ? ORDER BY received DESC, rowid DESC LIMIT 1''',
                 (int(time.time())-86400,)).fetchone()

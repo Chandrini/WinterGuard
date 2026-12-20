@@ -51,3 +51,7 @@ Disable winterguard_demo_header in IoT Core to stop intake. Save redacted eviden
     python deploy/aws/alerts/alerts.py remove
 
 The prompt requires winterguard-alerts. Pending subscriptions may remain until expiry. For source rollback revert the connected commit via reviewed PR and rebuild the web deployment. The earlier feature version was standalone. Restoring the base application does not require deleting the main stack. The isolated replay database stays on the EC2 disk until separately removed by the owner.
+
+## Windows cleanup fix after f54a6f3
+
+Windows Python 3.14 reported WinError 32 while removing test.sqlite after test_connected and test_pairs. backend/header_replay.py now explicitly closes SQLite handles after transaction exit for creation, reads and writes. The new test in deploy/aws/alerts/test_alerts.py retains references across normal, refused and duplicate operations and verifies that all connections are closed before temporary directory cleanup. It failed on the original code and passed after the fix. Linux Python 3.12.16 passed 15 alert tests and 8 gateway tests. Repeat both suites on Windows before release. No schema, event, IAM or infrastructure changes. Revert this commit to roll back the cleanup change.

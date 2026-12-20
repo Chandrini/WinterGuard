@@ -11,6 +11,7 @@ from deploy.aws.gateway import BackendSession, make_handler
 from http.server import ThreadingHTTPServer
 from http.client import HTTPConnection
 import tempfile
+import sqlite3
 import threading
 import hmac
 
@@ -41,6 +42,31 @@ class AlertTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "EC2 unconfirmed"):
             self.handler(self.event, None)
         self.assertIn("unavailable", self.publish.call_args.kwargs["Message"])
+
+    def test_replay_connections_close_before_cleanup(self):
+        # Keep references so GC cannot hide open handles on POSIX.
+        connect = sqlite3.connect
+        handles = []
+
+        def track(path):
+            db = connect(path)
+            handles.append(db)
+            return db
+
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                with patch("backend.header_replay.sqlite3.connect", side_effect=track):
+                    feed = HeaderReplay(Path(tmp) / "test.sqlite")
+                    for row in [self.rows[1], *self.rows, self.rows[1]]:
+                        feed.receive({"run": self.event["run"], "reading": row})
+                    self.assertEqual(feed.latest()["event"]["deltaPa"], 120)
+                self.assertTrue(handles)
+                for db in handles:
+                    with self.assertRaises(sqlite3.ProgrammingError):
+                        db.execute("SELECT 1")
+            finally:
+                for db in handles:
+                    db.close()
 
     def test_pairs(self):
         with tempfile.TemporaryDirectory() as tmp:
