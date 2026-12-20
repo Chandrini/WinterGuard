@@ -64,3 +64,17 @@ ZIP `~/WinterGuard/integration-artifacts/WinterGuard-Milestone-B.zip` SHA-256
 Next: verify the ZIP, review the additive contract with the frontend owner, then
 reproduce using private disposable state. Roll back only these local milestone
 changes together, retaining existing development work and unrelated edits.
+
+## 20 Dec 2026 — Local demo readiness
+
+Branch `backend-phase-3`, `473d37735d649e0f73e0b181b77b0636a434430d` plus local changes.
+`~/WinterGuard/backend/dev_server.py` and `~/WinterGuard/backend/dev_session.py` add
+isolated in-memory LAB rehearsal and five rostered personas. Foreground playback:
+`~/WinterGuard/backend/dev_rehearsal.py`. Six tests: `~/WinterGuard/tests/test_dev_rehearsal.py`.
+Existing v2 interfaces and owner/worker gates retained. Freshness test clarified the
+post-gap diagnostic hold. Real CLI start, tick, play, identity reads and reset passed.
+First full run: one existing CLI timeout. Deferred optional roster loading; unchanged
+test deadlines. Final discovery: 416/416 in 52.691 s. No public gateway verification:
+source absent. No deployment. Next: `python -m backend.dev_server --rehearsal`, then
+`python -m backend.dev_rehearsal status`. Stop the rehearsal host to discard only its
+in-memory exercise. See `~/WinterGuard/DEMO_READINESS_REPORT.md` for evidence and limits.
