@@ -48,7 +48,7 @@ test('client errors explain without suggesting a bypass, and reject odd IDs befo
   const seen: {url: string}[] = [];
   const api = createClient(LAB_FACILITY, fake(seen));
   await expect(api.sector('A')).rejects.toMatchObject({status:401});
-  expect(explain(401)).toContain('Reissue the development session');
+  expect(explain(401)).toContain('Sign in again');
   await expect(api.caseById('../../v1/sessions/revoke')).rejects.toBeInstanceOf(ApiError);
   await expect(api.twin('a/b')).rejects.toBeInstanceOf(ApiError);
   expect(seen.map(s => s.url)).toEqual(['/api/v2/synthetic-regression-v1/sector/A']);

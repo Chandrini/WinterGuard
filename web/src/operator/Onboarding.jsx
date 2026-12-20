@@ -1,4 +1,5 @@
-import React, { lazy, useState, Suspense } from 'react';
+import React, { lazy, useEffect, useState, Suspense } from 'react';
+import { loadAuthConfig, signIn } from '../api/auth';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/400.css';
@@ -103,6 +104,34 @@ function Site({ inputs, update, onBack, onNext }) {
 
 
 function Login({ site, onBack, onLogin }) {
+  // AWS deployment: real Amazon Cognito sign-in. Local/demo: the original synthetic role picker.
+  const [cognito, setCognito] = useState(undefined);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { loadAuthConfig().then(cfg => setCognito(!!cfg)); }, []);
+  if (cognito === undefined) return <main className="sitepage"><p role="status">Loading sign-in…</p></main>;
+  if (cognito) return <main className="sitepage">
+    <form className="panel login" onSubmit={async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      setBusy(true); setError('');
+      try {
+        const name = await signIn(form.username.value.trim(), form.password.value);
+        // Cognito user names match the synthetic demo roles (demo-gas-A, demo-duty, ...).
+        if (!roles.assignments.some(role => role.subject === name)) throw new Error('Signed in, but this account has no demo operator role.');
+        onLogin(name);
+      }
+      catch (e) { setError(e.message || 'Sign-in failed.'); setBusy(false); }
+    }}>
+      <button type="button" className="link" onClick={onBack}>Back to pipe configuration</button>
+      <div><h2>Operator sign-in</h2><p className="login-site">{site}</p></div>
+      <label>User name<input name="username" autoComplete="username" required maxLength={128}/></label>
+      <label>Password<input name="password" type="password" autoComplete="current-password" required maxLength={256}/></label>
+      {error && <p role="alert">{error}</p>}
+      <button className="primary wide" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <p className="fine">Amazon Cognito sign-in. Synthetic LAB data only; no equipment access.</p>
+    </form>
+  </main>;
   return <main className="sitepage">
     <form className="panel login" onSubmit={event => {
       event.preventDefault();
