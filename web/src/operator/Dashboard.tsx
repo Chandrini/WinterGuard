@@ -166,7 +166,8 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
   }
   const link = labLink(currentContext);
   const queue = <section className="queue">
-    <div className="section-head"><h2>{tab === 1 ? 'Assigned to me' : tab === 2 ? 'Alert outbox' : tab === 0 ? 'Notifications' : 'Active incidents'}</h2>
+    <div className="section-head"><div className="head-title"><h2>{tab === 1 ? 'Assigned to me' : tab === 2 ? 'Alert outbox' : tab === 0 ? 'Notifications' : 'Active incidents'}</h2>
+      <span className="replay-tag" title="Incidents come from a precomputed local replay, not from the backend case API.">Simulated replay</span></div>
       {tab === 0 ? <button onClick={() => go(3)}>View all <ChevronRight size={15}/></button> : tab !== 1 &&
         <select aria-label="Incident filter" value={filter} onChange={e => setFilter(e.target.value)}>
           {['All','My sector','Shared','Unacknowledged'].map(f => <option key={f}>{f}</option>)}
@@ -205,7 +206,7 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
     {selected.backendId && <small>Opens the separate synthetic lab focused on {selected.name}{incident ? ' and ' + incident.id : ''}. Component simulation only.</small>}
   </aside>;
   const record = incident && <section className="record">
-    <div className="eyebrow">{incident.id} · {state(incident.id).replaceAll('_',' ')}</div>
+    <div className="eyebrow">{incident.id} · {state(incident.id).replaceAll('_',' ')} · <span className="replay-tag">Simulated replay</span></div>
     <h2>{titles[incident.sensor]}</h2>
     <p>{nameOf(assetId)} · {incident.owner} · {time(incident.at)} UTC</p>
     <button className="case-simulation" onClick={toggleSimulation}><Box size={16}/>Inspect {assetId} in simulation</button>

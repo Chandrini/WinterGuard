@@ -23,6 +23,20 @@ const message = (e: unknown) => e instanceof ApiError
   ? `${e.message}${e.code ? ' (' + e.code + ')' : ''}`
   : 'Backend not reachable. Monitoring replay and the exploratory twin still work.';
 
+// The backend keeps the active declaration (persisted LAB store) but has no read route for it, and a
+// second declare with a new id is refused (WEATHER_ALREADY_ACTIVE). Remember the id this browser declared
+// (not a secret: an event label) so a reload or a new login can resume the same episode instead of being stuck.
+const LAST_DECLARATION = 'wg-weather-event';
+function rememberedDeclaration(): Declaration | undefined {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST_DECLARATION) || 'null');
+    return v && typeof v.eventId === 'string' && typeof v.at === 'string' ? {eventId: v.eventId, at: v.at} : undefined;
+  } catch { return undefined; }
+}
+function rememberDeclaration(d?: Declaration) {
+  try { if (d) localStorage.setItem(LAST_DECLARATION, JSON.stringify(d)); else localStorage.removeItem(LAST_DECLARATION); } catch { /* storage off */ }
+}
+
 /** Shared declaration state for the weather panel and the incident record. It also owns the LAB sensor
  * feed and the last forecast, so both survive leaving the incident (tabs, embedded twin). */
 export function useWeather(isDuty: boolean) {
@@ -40,9 +54,21 @@ export function useWeather(isDuty: boolean) {
     setBusy(true); setError('');
     try {
       const {data} = await client.weather('declare', eventId, at);
-      setDeclared({eventId: data.active_event_id ?? data.event_id ?? eventId, at});
+      const made = {eventId: data.active_event_id ?? data.event_id ?? eventId, at};
+      setDeclared(made); rememberDeclaration(made);
       setEnded(undefined); setForecast(undefined);
-    } catch (e) { setError(message(e)); }
+    } catch (e) {
+      const prior = rememberedDeclaration();
+      if (e instanceof ApiError && e.code === 'WEATHER_ALREADY_ACTIVE' && prior) {
+        // Same id again: the backend answers ALREADY_DECLARED when it is still the active episode.
+        try {
+          await client.weather('declare', prior.eventId, utcNow());
+          setDeclared(prior); setEnded(undefined); setForecast(undefined);
+        } catch (again) { rememberDeclaration(undefined); setError(message(again)); }
+      } else if (e instanceof ApiError && e.code === 'WEATHER_ALREADY_ACTIVE') {
+        setError('Another extreme-weather episode is already active on the backend (declared from another browser). End it there, or restart the local backend.');
+      } else setError(message(e));
+    }
     setBusy(false);
   }
   async function end() {
@@ -52,7 +78,7 @@ export function useWeather(isDuty: boolean) {
     try {
       await client.weather('clear', declared.eventId, at);
       setEnded({...declared, endedAt: at});
-      setDeclared(undefined); setForecast(undefined);
+      setDeclared(undefined); setForecast(undefined); rememberDeclaration(undefined);
       await lab.stop('Feed paused because the declaration ended.');
     } catch (e) { setError(message(e)); }
     setBusy(false);

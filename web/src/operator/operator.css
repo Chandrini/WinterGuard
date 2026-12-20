@@ -169,6 +169,8 @@ select:focus-visible, a:focus-visible { outline:2px solid var(--warn); }
 .inspect .primary { margin:18px 0 4px; background:#235b9c; }
 .inspect a { margin:10px 0; border:1px solid var(--line2); border-radius:4px; }
 .section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:8px; flex-wrap:wrap; }
+.section-head .head-title { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.replay-tag { display:inline-block; padding:1px 6px; border:1px solid var(--line2, #3a4757); border-radius:3px; color:var(--muted); font:600 10px/1.5 var(--mono, monospace); letter-spacing:.8px; text-transform:uppercase; vertical-align:middle; }
 .section-head button { padding:0; color:var(--blue); font-size:12px; border:0; background:none; min-height:22px; }
 .workspace .queue { padding:14px 16px 5px; }
 .queue .case-row { display:grid; width:100%; grid-template-columns:17px 1fr auto; line-height:1.5; text-align:left; background:none; border:0; border-top:1px solid var(--line); border-radius:0; padding:10px 4px; font-size:13px; }

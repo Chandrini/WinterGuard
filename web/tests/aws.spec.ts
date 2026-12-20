@@ -31,6 +31,7 @@ test('Cognito sign-in keeps the token in memory and the client sends it only as 
 });
 
 test('deployed onboarding uses Cognito sign-in and refuses accounts without a demo role', async ({page}) => {
+  test.setTimeout(120_000);   // onboarding renders the WebGL globe; slow on CPU-only Windows Chromium
   await page.route('**/wg-config.json', r => r.fulfill({json:{region:'ap-south-1', userPoolClientId:'abc123def456ghi789'}}));
   await page.route('https://cognito-idp.ap-south-1.amazonaws.com/', async r => {
     const body = JSON.parse(r.request().postData() || '{}');
