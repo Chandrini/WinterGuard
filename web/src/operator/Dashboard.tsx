@@ -66,7 +66,7 @@ class SceneBoundary extends Component<{children: ReactNode}, {failed: boolean}> 
   static getDerivedStateFromError() { return {failed:true}; }
   render() {
     return this.state.failed ? <div className="fallback" role="status">
-      <Box size={36}/><b>3D view unavailable</b>Choose an asset in the inspector. Monitoring still works.
+      <Box size={36}/><b>3D view unavailable</b>Open the monitoring replay below to choose an asset. Monitoring still works.
     </div> : this.props.children;
   }
 }
@@ -91,6 +91,7 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
   const [notes, setNotes] = useState<Record<string, string[]>>({});
   const [filter, setFilter] = useState('All');
   const [review, setReview] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
   const selected = assets.find(a => a.id === assetId)!;
   const role = replay.assignments.find(r => r.subject === operator)!;
   const registry = replay.registry[assetId as keyof typeof replay.registry];
@@ -191,12 +192,15 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
     })}
       {assetId === 'trap-a' && <div><dt>Pump report</dt><dd>{samples.at(-1)?.value === false ? 'OFF' : 'Unavailable'}</dd></div>}
     </dl>
-    <small>{observation ? 'Separate contract example · ' + observation.run_id : 'Operations replay'}<br/>
+    <small className="provenance">{observation ? 'Synthetic contract sample · ' + observation.run_id + ' · not a field observation'
+      : 'Monitoring replay · precomputed synthetic samples, not live'}<br/>
       {observed ? observed.replace('T', ' ').replace('Z',' UTC') : 'No observation'}
     </small>
+    <small className="provenance">Missing readings stay Unavailable; they are never filled from the simulation.
+      Historical observations (Hansville archive) are not shown on this dashboard.</small>
     {incident && <button className="primary wide" onClick={() => openCase(incident.id)}>Inspect {incident.id} <ChevronRight size={16}/></button>}
     {selected.backendId && <a href={link} target="_blank" rel="noopener noreferrer">Open in Digital Twin <ExternalLink size={14}/></a>}
-    <small>Separate synthetic lab. Select the asset there; automatic focus is not connected.</small>
+    {selected.backendId && <small>Opens the separate synthetic lab focused on {selected.name}{incident ? ' and ' + incident.id : ''}. Component simulation only.</small>}
   </aside>;
   const record = incident && <section className="record">
     <div className="eyebrow">{incident.id} · {state(incident.id).replaceAll('_',' ')}</div>
@@ -261,12 +265,13 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
         <span><Snowflake size={16}/> Normal mode</span>
       </div>
       <div className="compact-toggle">{simulationToggle}</div>
-      <div className={tab === 0 && !simulation ? 'workspace overview-grid' : 'workspace'}>
+      <div className={simulation ? 'workspace engineering' : tab === 0 ? 'workspace overview-grid'
+        : inspectorOpen ? 'workspace' : 'workspace inspector-collapsed'}>
         <div className="panels">
           {launch && <div className="twin-context" role="status">
-            <b>Simulation only · {launch.context.facilityId}</b>
+            <b>Component simulation · {launch.context.facilityId}</b>
             <span>{launch.context.incidentId ?? 'Asset inspection'} · {launch.context.assetId}</span>
-            <small>No live readings or operational writes</small>
+            <small>Values below are simulated, not monitoring readings. No operational writes. Monitoring replay is hidden while you inspect.</small>
           </div>}
           {/* Keep the on-demand legacy preview stable across visits. A full 2.3C run unmounts on exit. */}
           {visitedTwin && <div hidden={!simulation} className="twin-slot">
@@ -292,9 +297,15 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
             <p>{replay.clear} · Weather declaration cleared. No incidents closed.</p>
           </section> : <>{queue}{(tab === 3 || tab === 4) && (record || <p>Select an incident to inspect its evidence.</p>)}</>}
         </div>
-        {tab === 0 && !simulation ? <details className="inspect-fold">
+        {simulation ? <details key="monitoring" className="inspect-fold monitoring-fold">
+          <summary>Monitoring replay · {selected.name} (hidden during engineering inspection)</summary>{inspector}
+        </details> : tab === 0 ? <details key="overview" className="inspect-fold">
           <summary>Asset inspector · {selected.name}</summary>{inspector}
-        </details> : inspector}
+        </details> : <details key="side" className="side-fold" open={inspectorOpen}
+          onToggle={e => setInspectorOpen(e.currentTarget.open)}>
+          <summary aria-label={inspectorOpen ? 'Collapse asset inspector' : 'Expand asset inspector'}>
+            {inspectorOpen ? 'Asset inspector' : 'Inspector'}</summary>{inspector}
+        </details>}
       </div>
     </main>
   </div>;

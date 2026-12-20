@@ -52,7 +52,7 @@ export function Evidence({preset,net,t}:{preset:Preset;net:Network;t:number}){
     <Line kind="unsupported">Adaptive re-selection when an intervention fails is not implemented in the twin. The heater start is a fixed configuration, not a feedback decision.</Line></ul>
   if(preset.id==='fallback')body=<ul>
     <Line kind="illustrative">Synthetic override withholds every reading. The twin shows each as Unavailable and substitutes nothing (flow {f2(f.flowM3h)}, wall {f2(v.wallC[i])} °C).</Line>
-    <Line kind="unsupported">A conservative heating decision under sensor loss is not computed in the twin. Sensor diagnostics live on the backend branch and are not connected.</Line></ul>
+    <Line kind="unsupported">A conservative heating decision under sensor loss is not computed in the twin. Backend sensor diagnostics are merged in this build but not yet wired into the twin.</Line></ul>
   if(preset.id==='cascade')body=<ul>
     <Line kind="illustrative">Flow set to zero by synthetic override: {Object.entries(net.series).map(([id,s])=>id+' '+f2(s.run.frames[t].flowM3h,0)+' m³/h').join(' · ')}. Thermal and phase state are copied from Cold snap, not re-simulated.</Line>
     <Line kind="unsupported">Shutdown-induced cooling and its spread across the network are not demonstrated here.</Line></ul>

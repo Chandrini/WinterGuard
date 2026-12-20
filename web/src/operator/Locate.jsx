@@ -21,12 +21,15 @@ export default function Locate({ inputs, update, onBack, onNext }) {
   const [query, setQuery] = useState("");
   const [note, setNote] = useState("");
   const [noGlobe, setNoGlobe] = useState(false);
+  // Bumped on every pick so choosing the same place again still turns the globe back to it.
+  const [focus, setFocus] = useState(0);
 
   async function pick(lat, lon, name) {
     const id = ++request.current;
     const country = COUNTRIES.find((c) => geoContains(c, [lon, lat]))?.properties.name;
     const place = [name, country].filter(Boolean).join(", ") || "Open ocean";
     update({ lat, lon, place, tAir: "", wind: "" });
+    setFocus((n) => n + 1);
     setNote("Getting this week's weather…");
     try {
       const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&daily=temperature_2m_min,wind_speed_10m_max&wind_speed_unit=ms&forecast_days=7&timezone=auto`);
@@ -65,7 +68,9 @@ export default function Locate({ inputs, update, onBack, onNext }) {
         .labelColor(() => "#ffffff")
         .onLabelClick((d) => picker.current(d.lat, d.lon, d.name))
         .onGlobeClick(({ lat, lng }) => picker.current(lat, lng))
-        .onPolygonClick((_, __, { lat, lng }) => picker.current(lat, lng));
+        .onPolygonClick((_, __, { lat, lng }) => picker.current(lat, lng))
+        // Expose where the camera points so the turn-to-location behaviour can be checked.
+        .onZoom(({ lat, lng }) => { el.dataset.view = `${lat.toFixed(1)},${lng.toFixed(1)}`; });
     } catch {
       setNoGlobe(true);
       return;
@@ -85,8 +90,15 @@ export default function Locate({ inputs, update, onBack, onNext }) {
     const spot = [{ lat: inputs.lat, lng: inputs.lon }];
     g.ringsData(spot).ringColor(() => "#e3a83b").ringMaxRadius(4).ringPropagationSpeed(2).ringRepeatPeriod(700);
     g.pointsData(spot).pointColor(() => "#e3a83b").pointAltitude(0.09).pointRadius(0.35);
+    // Drop any leftover drag momentum first; otherwise the globe drifts off the chosen place after turning.
+    const controls = g.controls();
+    if (controls.enableDamping) {
+      controls.enableDamping = false;
+      controls.update();
+      controls.enableDamping = true;
+    }
     g.pointOfView({ lat: inputs.lat, lng: inputs.lon, altitude: 1.1 }, 1200);
-  }, [inputs.lat, inputs.lon]);
+  }, [inputs.lat, inputs.lon, focus]);
 
   async function search(e) {
     e.preventDefault();

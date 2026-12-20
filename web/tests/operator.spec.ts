@@ -40,7 +40,12 @@ for (const mobile of [false, true]) {
     await expect(page.locator('.embedded-twin')).toBeVisible({timeout:30000});
     await expect(page.locator('.embedded-twin').getByRole('button', {name:'Cutaway'})).toBeVisible({timeout:30000});
     await expect(page.locator('.embedded-twin')).toContainText('Gas header', {timeout:20000});
+    // Workspace separation: monitoring replay is folded away while the engineering twin is open.
+    await expect(page.locator('.inspect')).toBeHidden();
+    await expect(page.locator('.twin-context')).toContainText('Component simulation');
+    await page.locator('.monitoring-fold summary').click();
     await expect(page.locator('.inspect')).toContainText('-180 Pa');
+    await expect(page.locator('.inspect')).toContainText('Monitoring replay');
     await page.waitForTimeout(900);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     if (evidence) await page.screenshot({path: path.join(evidence, size+'.png'), fullPage:true});
@@ -54,6 +59,8 @@ for (const mobile of [false, true]) {
     await expect(page.getByText('Asset inspector · Branch A')).toBeVisible();
     await page.getByRole('button', {name:'View Simulation'}).click();
     await expect(selector).toHaveValue('branch-a');
+    await expect(page.locator('.inspect')).toBeHidden();
+    await page.locator('.monitoring-fold summary').click();
     await selector.selectOption('branch-b');
     await expect(page.locator('.inspect')).toContainText('Unavailable');
     await page.getByText('Missing wall temperature').first().click();
@@ -64,6 +71,7 @@ for (const mobile of [false, true]) {
     await page.getByRole('button', {name:'Inspect header in simulation'}).click();
     await expect(page.locator('.twin-context')).toContainText('case-1 · header');
     await expect(page.locator('.embedded-twin')).toContainText('Gas header', {timeout:20000});
+    await page.locator('.monitoring-fold summary').click();
     await selector.selectOption('branch-b');
     await page.getByRole('button', {name:'Back to Incident'}).click();
     await expect(selector).toHaveValue('header');
@@ -93,6 +101,7 @@ test('monitoring without WebGL', async ({page}) => {
   await onboard(page);
   await page.getByRole('button', {name:'View Simulation'}).click();
   await expect(page.getByText('3D view unavailable')).toBeVisible();
+  await page.locator('.monitoring-fold summary').click();
   await page.getByLabel('Selected asset').selectOption('trap-a');
   await expect(page.locator('.inspect')).toContainText('OFF');
 });

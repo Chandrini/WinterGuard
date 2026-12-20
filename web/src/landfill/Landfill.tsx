@@ -252,8 +252,9 @@ function Workspace({base,adapter,host,requested}:{base:SpatialRun;adapter:Networ
       <div className="net-legend">{open&&<button onClick={()=>show('Cutaway')}>← Overview</button>}{name} · {unit} {mode==='risk'?<span><i style={{background:'linear-gradient(90deg,#455562,#ffbd36,#ff7920,#ff2820)'}}/> Warning ≥{net.limits.warning} · Elevated ≥{net.limits.elevated} · Critical ≥{net.limits.critical}</span>:
         <span>{min} <i style={{background:'linear-gradient(90deg,'+[lo,mid,hi]+')'}}/> {max}{mode==='flow'&&' · amber to red shows mock risk'}</span>}</div>
       <div className="site-tags">
-        {list.filter(a=>labels[a.id]&&(!top||!a.buried)).map(a=><button key={a.id} data-anchor={a.id}
-          hidden={!tag||!!pose.target} className="site-tag" aria-pressed={a===selected}
+        {/* Render nothing when Labels is off: a host stylesheet must not be able to re-show hidden tags. */}
+        {tag&&!pose.target&&list.filter(a=>labels[a.id]&&(!top||!a.buried)).map(a=><button key={a.id} data-anchor={a.id}
+          className="site-tag" aria-pressed={a===selected}
           onClick={()=>pick(a)}>{a.name}{net.series[a.id]&&' · '+grade(net.series[a.id].severity[t][peak(net.series[a.id],t)],net.limits)}</button>)}
       </div>
       </>}
