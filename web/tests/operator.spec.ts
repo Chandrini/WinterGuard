@@ -36,17 +36,18 @@ for (const mobile of [false, true]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     if (evidence) await page.screenshot({path:path.join(evidence, `overview-${size}.png`), fullPage:true});
     await page.getByRole('button', {name:'View Simulation'}).click();
-    if (!mobile) await expect(page.getByText('Skip intro')).toBeVisible({timeout:15000});
-    await expect(page.getByText('Cutaway')).toBeVisible({timeout:30000});
-    await expect(page.locator('.callout')).toContainText('Gas header', {timeout:20000});
+    // Integration: the accepted 2.3D DigitalTwin now replaces the FacilityViewport preview.
+    await expect(page.locator('.embedded-twin')).toBeVisible({timeout:30000});
+    await expect(page.locator('.embedded-twin').getByRole('button', {name:'Cutaway'})).toBeVisible({timeout:30000});
+    await expect(page.locator('.embedded-twin')).toContainText('Gas header', {timeout:20000});
     await expect(page.locator('.inspect')).toContainText('-180 Pa');
     await page.waitForTimeout(900);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     if (evidence) await page.screenshot({path: path.join(evidence, size+'.png'), fullPage:true});
-    const selector = page.getByLabel('Selected asset');
+    const selector = page.locator('.inspect').getByLabel('Selected asset');
     await selector.selectOption('branch-a');
     await expect(page.locator('.inspect')).toContainText('45 %');
-    await page.getByLabel('Focus asset').click();
+    await expect(page.locator('.embedded-twin')).toContainText('Branch A', {timeout:20000});
     await expect(page.locator('.inspect a')).toHaveAttribute('href','/simulation-lab?facility=demo-landfill&asset=branch-a');
     await page.getByRole('button', {name:'Back to Dashboard'}).click();
     await expect(page.locator('.scene')).toHaveCount(0);
@@ -62,7 +63,7 @@ for (const mobile of [false, true]) {
     await page.getByLabel('Local inspection or maintenance note').fill('Synthetic inspection');
     await page.getByRole('button', {name:'Inspect header in simulation'}).click();
     await expect(page.locator('.twin-context')).toContainText('case-1 · header');
-    await expect(page.locator('.callout')).toContainText('Gas header', {timeout:20000});
+    await expect(page.locator('.embedded-twin')).toContainText('Gas header', {timeout:20000});
     await selector.selectOption('branch-b');
     await page.getByRole('button', {name:'Back to Incident'}).click();
     await expect(selector).toHaveValue('header');
