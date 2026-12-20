@@ -5,6 +5,7 @@ import { SpatialLab } from './digital-twin/spatial/Lab';
 import { createRoot } from 'react-dom/client';
 import {branchA,mockScenarioProvider} from './digital-twin/scenario'
 import { PipeInspector } from './digital-twin/PipeInspector';
+import { twinPropsFromUrl } from './landfill/urlContext';
 import './shared/tokens.css';
 import './host.css';
 
@@ -26,7 +27,7 @@ createRoot(document.getElementById('root')!).render(
       <span className="host-status"><i /> Synthetic workspace</span>
     </header>
     <main>
-      {site ? <Suspense fallback="Loading site…"><Landfill/></Suspense> : spatial ? <SpatialLab onRenderFrame={markRender}/> : <PipeInspector asset={branchA} provider={mockScenarioProvider} onRenderFrame={markRender} />}
+      {site ? <Suspense fallback="Loading site…"><Landfill {...twinPropsFromUrl(location.search)}/></Suspense> : spatial ? <SpatialLab onRenderFrame={markRender}/> : <PipeInspector asset={branchA} provider={mockScenarioProvider} onRenderFrame={markRender} />}
     </main>
   </>,
 );
