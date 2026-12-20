@@ -7,7 +7,7 @@ Team redshift · AWS Winter Hacks 2026
 
 WinterGuard helps landfill operators answer that question during a cold snap. It brings pressure readings, a 3D pipe inspection and a physics-based winter scenario into one incident review. A restart alone cannot close the incident. Operators need fresh evidence of recovery and a human sign-off.
 
-[Working branch](https://github.com/Chandrini/WinterGuard/tree/integration/b-baseline) · [Try the demo](#try-the-demo) · [Run locally](#run-locally) · [AWS integration](#aws-integration) · [Verification](#verification)
+[Open WinterGuard](https://d135n2jqqvnc6z.cloudfront.net/) · [Working branch](https://github.com/Chandrini/WinterGuard/tree/integration/b-baseline) · [Try the demo](#try-the-demo) · [Run locally](#run-locally) · [AWS integration](#aws-integration) · [Verification](#verification)
 
 > **Prototype scope** — The operating demo uses synthetic readings. Hansville is a separate historical archive. WinterGuard does not operate field equipment or provide validated site forecasts.
 
@@ -78,7 +78,7 @@ To explore historical records, stop Vite and restart with the [archive session](
 
 ## AWS integration
 
-The repository contains two CloudFormation templates. The diagram shows the intended deployed paths. The local demo can run independently.
+Both CloudFormation stacks reached `CREATE_COMPLETE` in US East (N. Virginia), `us-east-1`, on 20 December 2026. [Open the hosted dashboard](https://d135n2jqqvnc6z.cloudfront.net/) with a demo account or [run the local version](#run-locally) without AWS credentials.
 
 ```mermaid
 flowchart TD
@@ -98,7 +98,17 @@ flowchart TD
 
 **Alert replay.** The [alert template](https://github.com/Chandrini/WinterGuard/blob/integration/b-baseline/deploy/aws/alerts/stack.json) routes two predefined readings through IoT Core and Lambda. Lambda checks the expected samples and submits a signed request to the gateway. The backend pairs readings by run ID. The flagged sample triggers an SNS email attempt. The dashboard card links the evidence to the header view. The replay leaves the operational incident and its closure state unchanged.
 
-**Deployment status.** Both templates passed AWS syntax validation. The initial hosting attempt rolled back when CloudFront required account verification. This revision has no confirmed public endpoint or end-to-end email delivery. The local test results below cover code paths and simulated dependencies.
+### Live AWS replay results
+
+The team sent the two synthetic header readings through the deployed IoT rule `winterguard_demo_header` and Lambda function `winterguard-demo-alerts`. The runner reported these results for the same run.
+
+| Reading | Result | What it verifies |
+| --- | --- | --- |
+| −300 Pa | `NORMAL` | Lambda processed the baseline. |
+| −180 Pa | `EC2_ACCEPTED` | The backend accepted the simulated alarm. |
+| −180 Pa | `SNS_ACCEPTED` | SNS accepted the notification for publication. |
+
+The **Latest EC2 receipt** card is separate from the dashboard’s built-in incident replay. To verify delivery, match the run ID from the terminal with the card and the email in the demo inbox. The recorded results confirm backend receipt and SNS acceptance. Inbox delivery and the matching dashboard display remain unverified.
 
 <details>
 <summary>Deployment prerequisites, replay checks and cleanup</summary>
@@ -106,7 +116,7 @@ flowchart TD
 
 1. Confirm the AWS account, region, spending approval and CloudFront access. The base stack needs a default VPC. Check the [deployment script](https://github.com/Chandrini/WinterGuard/blob/integration/b-baseline/deploy/aws/deploy.sh) before running it. Its fallback Node installer targets Linux, so install a supported Node version first on macOS.
 2. Deploy the base stack first. Confirm the site loads, create a demo user with [the account helper](https://github.com/Chandrini/WinterGuard/blob/integration/b-baseline/deploy/aws/add-user.sh) and verify sign-in plus a LAB request.
-3. The [alert runner](https://github.com/Chandrini/WinterGuard/blob/integration/b-baseline/deploy/aws/alerts/alerts.py) checks the original team account, Sydney region and IoT endpoint. A different account requires a reviewed update to all three checks before setup. Keep the original deployment secret private.
+3. The [alert runner](https://github.com/Chandrini/WinterGuard/blob/integration/b-baseline/deploy/aws/alerts/alerts.py) in this branch still targets the original Sydney environment. The N. Virginia run used a locally adapted runner. Before using another environment, review the account, region and IoT endpoint checks together. Keep all three checks enabled. Skip setup if the connected alert stack already exists. Keep the original deployment secret private.
 4. Follow the [connected replay instructions](https://github.com/Chandrini/WinterGuard/blob/integration/b-baseline/docs/progress/aws-alerts.md). Confirm the SNS subscription, then match one run ID across logs, the received email and the dashboard. SNS acceptance alone does not establish inbox delivery.
 5. After judging, review resources with the account owner. Remove the alert stack, empty only the dedicated deployment bucket and remove the hosting stack when no longer needed. Verify cleanup in the deployment region. The budget alert does not cap spending.
 
@@ -114,7 +124,7 @@ flowchart TD
 
 ## Verification
 
-The team recorded these results on [commit 80c35a9](https://github.com/Chandrini/WinterGuard/commit/80c35a9). Stop the development host before tests that bind its ports.
+These local and mocked checks are separate from the live replay above. The team recorded them on [commit 80c35a9](https://github.com/Chandrini/WinterGuard/commit/80c35a9). Stop the development host before tests that bind its ports.
 
 | Check | Recorded result |
 | --- | --- |
