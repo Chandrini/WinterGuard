@@ -155,7 +155,12 @@ def development_host(directory=None, *, rehearsal=False):
         control = stack.enter_context(ControlServer((HOST, 8767), Issuer))
         lab, _ = laboratory(':memory:' if rehearsal else directory / 'lab.sqlite', clock=utc_now)
         stack.callback(lab.store.close)
-        lab_http = stack.enter_context(create_http_server(lab, HOST, urlsplit(LAB).port))
+        feed = None
+        if not rehearsal and (os.environ.get('WG_HEADER_REPLAY') == '1' or
+                              str(directory) == '/opt/wg/app/instance/winterguard-dev'):
+            from backend.header_replay import HeaderReplay
+            feed = HeaderReplay(directory / 'header-replay.sqlite')
+        lab_http = stack.enter_context(create_http_server(lab, HOST, urlsplit(LAB).port, header_feed=feed))
         archive = None
         listeners = [lab_http, control]
         control.rehearsal = rehearsal

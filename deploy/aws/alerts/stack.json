@@ -5,6 +5,15 @@
     "DemoEmail": {
       "Type": "String",
       "NoEcho": true
+    },
+    "Site": {
+      "Type": "String",
+      "AllowedPattern": "https://[a-z0-9]+\\.cloudfront\\.net"
+    },
+    "ReplayKey": {
+      "Type": "String",
+      "NoEcho": true,
+      "AllowedPattern": "[a-f0-9]{64}"
     }
   },
   "Resources": {
@@ -83,7 +92,7 @@
       "Properties": {
         "FunctionName": "winterguard-demo-alerts",
         "Runtime": "python3.12",
-        "Timeout": 10,
+        "Timeout": 25,
         "MemorySize": 128,
         "Handler": "index.handler",
         "Role": {
@@ -96,6 +105,12 @@
           "Variables": {
             "DESTINATION": {
               "Ref": "Inbox"
+            },
+            "SITE": {
+              "Ref": "Site"
+            },
+            "REPLAY_KEY": {
+              "Ref": "ReplayKey"
             }
           }
         },
@@ -106,6 +121,28 @@
               [
                 "import json, os, re",
                 "import boto3",
+                "import hmac, time, http.client",
+                "",
+                "def deliver(run, reading):",
+                "    body = json.dumps(dict(run=run, reading=reading), separators=(',', ':')).encode()",
+                "    stamp = str(int(time.time()))",
+                "    key = bytes.fromhex(os.environ['REPLAY_KEY'])",
+                "    mac = hmac.digest(key, stamp.encode() + b'.' + body, 'sha256').hex()",
+                "    conn = http.client.HTTPSConnection(os.environ['SITE'].removeprefix('https://'), timeout=8)",
+                "    try:",
+                "        conn.request('POST', '/api/v1/header-replay', body, {",
+                "            'Content-Type':'application/json', 'X-WG-Time':stamp, 'X-WG-Signature':mac})",
+                "        response = conn.getresponse()",
+                "        if response.status not in (200, 201):",
+                "            raise RuntimeError('EC2 status ' + str(response.status))",
+                "        result = json.loads(response.read(1024))",
+                "        expected = 'alarm' if reading['simulated_alarm'] else 'normal'",
+                "        if result.get('run') != run or result.get('status') not in ('duplicate', expected):",
+                "            raise RuntimeError('invalid EC2 acknowledgement')",
+                "        return result['status']",
+                "    finally:",
+                "        conn.close()",
+                "",
                 "",
                 "# Exact operator replay allow-list. No extrapolation or live measurements.",
                 "EXPECTED = json.loads('[{\"sensor\":\"header-pressure_gauge_pa\",\"asset\":\"header\",\"at\":\"2026-01-01T00:00:00Z\",\"field\":\"pressure_gauge_pa\",\"value\":-300,\"unit\":\"Pa gauge\",\"delta\":null,\"rate_per_s\":null,\"synthetic\":true,\"simulated_alarm\":false},{\"sensor\":\"header-pressure_gauge_pa\",\"asset\":\"header\",\"at\":\"2026-01-01T00:01:00Z\",\"field\":\"pressure_gauge_pa\",\"value\":-180,\"unit\":\"Pa gauge\",\"delta\":120,\"rate_per_s\":2,\"synthetic\":true,\"simulated_alarm\":true}]')",
@@ -124,9 +161,21 @@
                 "    if reading not in EXPECTED:",
                 "        print(run, 'REJECTED')",
                 "        return 'rejected'",
+                "    try:",
+                "        status = deliver(run, reading)",
+                "    except Exception:",
+                "        print(run, 'EC2_FAILED')",
+                "        if not reading['simulated_alarm']:",
+                "            raise",
+                "        status = 'unavailable'",
+                "    if status == 'duplicate':",
+                "        print(run, 'DUPLICATE')",
+                "        return status",
                 "    if not reading['simulated_alarm']:",
                 "        print(run, 'NORMAL')",
                 "        return 'normal'",
+                "    if status == 'alarm':",
+                "        print(run, 'EC2_ACCEPTED')",
                 "    delta = reading['value'] - EXPECTED[0]['value']",
                 "    message = (",
                 "        'SYNTHETIC REPLAY | case-1 | OPEN\\n'",
@@ -135,13 +184,16 @@
                 "        'Lead demo-gas-A. Affected sectors A and B.\\n'",
                 "        'Review Active incidents > Header pressure change in WinterGuard. '",
                 "        'This is a simulated alarm. No field action or automatic closure.\\n'",
-                "        f'Demo run {run}'",
+                "        f'Demo run {run}\\n'",
+                "        f\"Backend receipt: {status}. Dashboard: {os.environ['SITE']}\"",
                 "    )",
                 "    response = boto3.client('sns').publish(",
                 "        TopicArn=os.environ['DESTINATION'],",
                 "        Subject='[WinterGuard SIMULATION] Header pressure change | case-1',",
                 "        Message=message)",
                 "    print(run, 'SNS_ACCEPTED', response['MessageId'])",
+                "    if status == 'unavailable':",
+                "        raise RuntimeError('SNS accepted, EC2 unconfirmed')",
                 "    return 'published'"
               ]
             ]
@@ -208,6 +260,11 @@
     "Topic": {
       "Value": {
         "Ref": "Inbox"
+      }
+    },
+    "ConnectedSite": {
+      "Value": {
+        "Ref": "Site"
       }
     }
   }

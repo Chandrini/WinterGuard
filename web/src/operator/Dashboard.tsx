@@ -3,13 +3,14 @@ import { Activity, Bell, BriefcaseBusiness, Box, ChevronRight, CircleAlert, Exte
   History, LayoutDashboard, LogOut, Menu, Snowflake, X } from 'lucide-react';
 import { assets } from '../landfill/site';
 import replay from './replay.json';
+import CloudHeader, { type CloudEvent } from './CloudHeader';
 
 const Metrics = lazy(() => import('./Metrics'));
 import { contextFor, labLink, replayFacility, selectionProps, type EmbeddedProps, type TwinContext } from './twinContext';
 import type { Asset } from '../landfill/site';
 import { ForecastPanel, useWeather, WeatherControl } from './Forecast';
 
-type Launch = {context:TwinContext; originTab:number; originalAsset:string; filter:string};
+type Launch = {cloud?:CloudEvent; context:TwinContext; originTab:number; originalAsset:string; filter:string};
 type HostProps = {
   active:boolean;
   context:TwinContext; selected:Asset; onPick:(id:string)=>void; intro:boolean;
@@ -136,7 +137,10 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
     if (!launch) return;
     setTab(launch.originTab);
     setFilter(launch.filter);
-    if (launch.originTab !== 0) {
+    if (launch.cloud) {
+      pick(launch.originalAsset);
+      setCaseId(undefined);
+    } else if (launch.originTab !== 0) {
       pick(launch.originalAsset);
       setCaseId(launch.context.incidentId);
     }
@@ -163,6 +167,16 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
     pick(item.asset);
     setCaseId(item.id);
     go(3);
+  }
+  function inspectCloud(cloud:CloudEvent) {
+    const context = contextFor(cloud.facility, cloud.asset, {id:cloud.incident, asset:cloud.asset});
+    setVisitedTwin(true);
+    setLaunch({cloud, context, originTab:tab, originalAsset:assetId, filter});
+    setCaseId(cloud.incident);
+    pick(cloud.asset);
+    setTab(0);
+    setMenu(false);
+    window.scrollTo(0, 0);
   }
   const link = labLink(currentContext);
   const queue = <section className="queue">
@@ -273,9 +287,11 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
       <div className={simulation ? 'workspace engineering' : tab === 0 ? 'workspace overview-grid'
         : inspectorOpen ? 'workspace' : 'workspace inspector-collapsed'}>
         <div className="panels">
+          {!launch && [0,2,3].includes(tab) && <CloudHeader operator={operator} inspect={inspectCloud}/>}
           {launch && <div className="twin-context" role="status">
             <b>Component simulation · {launch.context.facilityId}</b>
             <span>{launch.context.incidentId ?? 'Asset inspection'} · {launch.context.assetId}</span>
+            {launch.cloud && <span style={{overflowWrap:'anywhere'}}>AWS replay · Run {launch.cloud.run} · Header {launch.cloud.finalPa} Pa gauge · +{launch.cloud.deltaPa} Pa in {launch.cloud.seconds} s</span>}
             <small>Values below are simulated, not monitoring readings. No operational writes. Monitoring replay is hidden while you inspect.</small>
           </div>}
           {/* Keep the on-demand legacy preview stable across visits. A full 2.3C run unmounts on exit. */}

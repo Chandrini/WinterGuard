@@ -39,6 +39,13 @@ test('deployed onboarding uses Cognito sign-in and refuses accounts without a de
       ? r.fulfill({json:{AuthenticationResult:{AccessToken:fakeToken}}}) : r.fulfill({status:400, json:{}});
   });
   await page.route('https://api.open-meteo.com/**', r => r.fulfill({json:{daily:{temperature_2m_min:[-15], wind_speed_10m_max:[3]}}}));
+  const run = 'a'.repeat(24);
+  await page.route('**/api/v1/header-replay', async r => {
+    expect(r.request().headers()['x-wg-auth']).toBe(fakeToken);
+    await r.fulfill({json:{event:{run, synthetic:true, facility:'demo-landfill', asset:'header',
+      incident:'case-1', owner:'demo-gas-A', sectors:['A','B'], initialPa:-300, finalPa:-180,
+      deltaPa:120, ratePaPerS:2, seconds:60, receivedAt:'2026-12-20T12:00:00Z'}}});
+  });
   await page.goto('/');
   await page.getByText('Get Started').click();
   await page.getByRole('button', {name:'Winnipeg'}).click();
@@ -56,5 +63,11 @@ test('deployed onboarding uses Cognito sign-in and refuses accounts without a de
   await page.getByLabel('User name').fill('demo-gas-A');
   await page.getByRole('button', {name:'Sign in'}).click();
   await expect(page.getByRole('heading', {name:'Facility overview'})).toBeVisible();
+  const cloud = page.getByRole('region', {name:'AWS header replay'});
+  await expect(cloud).toContainText(run);
+  await cloud.getByRole('button', {name:'Inspect cloud event in twin'}).click();
+  await expect(page.locator('.twin-context')).toContainText('case-1 · header');
+  await expect(page.locator('.twin-context')).toContainText(run);
+  await expect(page.locator('.twin-context')).toContainText('-180 Pa gauge');
   expect(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage))).not.toContain(fakeToken);
 });

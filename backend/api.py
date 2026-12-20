@@ -659,6 +659,7 @@ def create_http_server(
     host: str = "127.0.0.1",
     port: int = 0,
     *,
+    header_feed=None,
     session_resolver: Callable[[str], ActorSession | None] | None = None,
 ) -> ThreadingHTTPServer:
     """Create a loopback-only stdlib server. Bearer tokens resolve to server-issued sessions."""
@@ -782,8 +783,22 @@ def create_http_server(
 
         do_POST = do_GET
 
+        def _header_replay(self, actor, payload=None):
+            with api.store.lock:
+                failure = api._authenticate(actor)
+                if failure is None and (not api._duty(actor) or api.store.site.scope != 'LAB'):
+                    failure = _err(403, 'FORBIDDEN', 'LAB gateway only')
+            if failure is not None:
+                return self._send(failure)
+            if self.command == 'GET':
+                return self._send(ApiResponse(200, header_feed.latest()))
+            status, data = header_feed.receive(payload)
+            return self._send(ApiResponse(status, data))
+
         def _get(self):
             actor = self._actor()
+            if header_feed is not None and self.path == '/v1/header-replay':
+                return self._header_replay(actor)
             parts = self.path.strip("/").split("/")
             if parts[0] == 'v2' and hasattr(api, 'v2'):
                 if len(parts) == 4 and parts[2] == 'feed' and hasattr(api, 'serve_feed'):
@@ -805,6 +820,8 @@ def create_http_server(
             except (ValueError, RecursionError):
                 return self._send(_err(422, "INVALID_JSON", "invalid JSON request"))
             actor = self._actor()
+            if header_feed is not None and self.path == '/v1/header-replay':
+                return self._header_replay(actor, payload)
             parts = self.path.strip("/").split("/")
             if parts[0] == 'v2' and hasattr(api, 'v2'):
                 return self._send(api.v2(actor, 'POST', self.path, payload))

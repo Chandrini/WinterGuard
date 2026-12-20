@@ -1,5 +1,7 @@
 """Windows/Linux AWS CLI v2 runner for the isolated WinterGuard header replay."""
 import argparse
+import hmac
+import http.client
 import json
 import os
 from pathlib import Path
@@ -40,10 +42,39 @@ def readings():
     return rows
 
 
+def site_key():
+    stack = aws("cloudformation", "describe-stacks", "--stack-name", "winterguard")["Stacks"][0]
+    if stack["StackStatus"] not in ("CREATE_COMPLETE", "UPDATE_COMPLETE"):
+        raise SystemExit("Wait for the winterguard stack.")
+    site = next(o["OutputValue"] for o in stack["Outputs"] if o["OutputKey"] == "SiteUrl")
+    if not re.fullmatch(r"https://[a-z0-9]+\.cloudfront\.net", site):
+        raise SystemExit("Unexpected dashboard URL.")
+    secret = (Path.home() / ".winterguard-origin-secret").read_text(encoding="ascii").strip()
+    if not re.fullmatch("[A-Za-z0-9]{32,}", secret):
+        raise SystemExit("Check the original deployment on this laptop.")
+    key = hmac.digest(secret.encode(), b"winterguard/header-replay/v1", "sha256")
+    # Read-only handshake proves the connected code and correct key before provisioning.
+    body = b'{"probe":true}'
+    stamp = str(int(time.time()))
+    signature = hmac.digest(key, stamp.encode() + b"." + body, "sha256").hex()
+    conn = http.client.HTTPSConnection(site[8:], timeout=12)
+    try:
+        conn.request("POST", "/api/v1/header-replay", body, {
+            "Content-Type":"application/json", "X-WG-Time":stamp, "X-WG-Signature":signature})
+        response = conn.getresponse()
+        if response.status != 200 or json.loads(response.read(1024)) != {"ready": True}:
+            raise SystemExit(f"Connected backend unavailable ({response.status}). Check release and origin key.")
+    finally:
+        conn.close()
+    return site, key.hex()
+
+
 def destination():
     stack = aws("cloudformation", "describe-stacks", "--stack-name", STACK)["Stacks"][0]
     if stack["StackStatus"] not in ("CREATE_COMPLETE", "UPDATE_COMPLETE"):
         raise SystemExit(stack["StackStatus"])
+    if not any(o["OutputKey"] == "ConnectedSite" for o in stack["Outputs"]):
+        raise SystemExit("Old standalone stack. Upgrade to the reviewed connected version first.")
     topic = next(o["OutputValue"] for o in stack["Outputs"] if o["OutputKey"] == "Topic")
     subs = aws("sns", "list-subscriptions-by-topic", "--topic-arn", topic)["Subscriptions"]
     if len(subs) != 1 or subs[0]["Protocol"] != "email" or not subs[0]["SubscriptionArn"].startswith("arn:"):
@@ -66,9 +97,15 @@ def replay(endpoint, rows):
                 time.sleep(3)
                 events = aws("logs", "filter-log-events", "--log-group-name", GROUP,
                              "--start-time", start, "--filter-pattern", '"' + run + '"')["events"]
+                if any(run + " EC2_FAILED" in e["message"] for e in events):
+                    raise SystemExit("EC2 receipt failed. SNS may still deliver. Check logs before retrying.")
                 if any(run + " REJECTED" in e["message"] for e in events):
                     raise SystemExit("Lambda rejected this replay.")
+                if marker == "SNS_ACCEPTED" and not any(run + " EC2_ACCEPTED" in e["message"] for e in events):
+                    continue
                 if any(run + " " + marker in e["message"] for e in events):
+                    if marker == "SNS_ACCEPTED":
+                        print("EC2_ACCEPTED", flush=True)
                     print(marker, flush=True)
                     break
             else:
@@ -98,6 +135,7 @@ def main():
     endpoint = aws("iot", "describe-endpoint", "--endpoint-type", "iot:Data-ATS")["endpointAddress"]
     if not re.fullmatch(r"[a-zA-Z0-9-]+\.iot\.ap-southeast-2\.amazonaws\.com", endpoint):
         raise SystemExit("Unexpected IoT endpoint.")
+    site, key = site_key()
     if action == "setup":
         template = "file://" + str(HERE / "stack.json")
         aws("cloudformation", "validate-template", "--template-body", template)
@@ -106,8 +144,12 @@ def main():
             raise SystemExit("Invalid demo email.")
         if input("Type CREATE after team cost and release approval (creates IAM role and sends confirmation): ") != "CREATE":
             return
-        aws("cloudformation", "create-stack", "--stack-name", STACK, "--template-body", template,
-            "--capabilities", "CAPABILITY_IAM", "--parameters", "ParameterKey=DemoEmail,ParameterValue=" + email)
+        with tempfile.TemporaryDirectory() as tmp:
+            params = Path(tmp) / "inputs.json"
+            params.write_text(json.dumps([{"ParameterKey": k, "ParameterValue": v}
+                for k, v in {"DemoEmail":email, "Site":site, "ReplayKey":key}.items()]), encoding="ascii")
+            aws("cloudformation", "create-stack", "--stack-name", STACK, "--template-body", template,
+                "--capabilities", "CAPABILITY_IAM", "--parameters", "file://" + str(params))
         print("Creating winterguard-alerts. Confirm the AWS subscription in your inbox.", flush=True)
         aws("cloudformation", "wait", "stack-create-complete", "--stack-name", STACK)
         print("Stack ready. Once confirmed, run alerts.py send.")

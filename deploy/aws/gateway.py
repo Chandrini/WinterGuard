@@ -125,6 +125,27 @@ class BackendSession:
             return self.token
 
 
+REPLAY = '/v1/header-replay'
+
+
+def signed_replay(request, secret):
+    # Distinct Lambda-only grant. Never forward a caller-supplied token.
+    stamp = request.headers.get('X-WG-Time', '')
+    signature = request.headers.get('X-WG-Signature', '')
+    length = request.headers.get('Content-Length', '')
+    if ('Transfer-Encoding' in request.headers or len(request.headers.get_all('Content-Length', [])) != 1
+            or request.headers.get_content_type() != 'application/json'
+            or not re.fullmatch('[0-9]{1,4}', length) or not 1 <= int(length) <= 2048
+            or not re.fullmatch('[0-9]{10}', stamp) or abs(time.time()-int(stamp)) > 90
+            or not re.fullmatch('[0-9a-f]{64}', signature)):
+        return None
+    request.connection.settimeout(5)
+    body = request.rfile.read(int(length))
+    key = hmac.digest(secret.encode(), b'winterguard/header-replay/v1', 'sha256')
+    expected = hmac.digest(key, stamp.encode() + b'.' + body, 'sha256').hex()
+    return body if len(body) == int(length) and hmac.compare_digest(signature, expected) else None
+
+
 def make_handler(verifier, session: BackendSession, origin_secret: str, upstream=UPSTREAM):
     class Gateway(BaseHTTPRequestHandler):
         server_version = 'WinterGuardGateway'
@@ -167,6 +188,20 @@ def make_handler(verifier, session: BackendSession, origin_secret: str, upstream
                 return self.refuse(404, 'not found')
             path = raw[len('/api'):]
             route = re.sub(r'/[0-9a-f]{20,}|/case-[0-9a-f]+', '/:id', path)
+            if path == REPLAY and self.path == '/api' + REPLAY:
+                self.close_connection = True
+                if self.command == 'POST':
+                    payload = signed_replay(self, origin_secret)
+                    if payload is None:
+                        return self.refuse(403, 'signed replay required', route)
+                else:
+                    name = verifier.user(self.headers.get('X-WG-Auth', ''))
+                    if not name:
+                        return self.refuse(401, 'sign in required', route)
+                    if name.lower() not in ('demo-duty', 'demo-gas-a', 'demo-gas-b'):
+                        return self.refuse(403, 'unassigned', route)
+                    payload = None
+                return self.proxy(path, payload, route)
             if not allowed(self.command, path):
                 return self.refuse(404 if self.command == 'GET' else 403, 'not allowed', route)
             # Custom header, not Authorization: CloudFront forwards it with every origin request policy.
@@ -184,6 +219,9 @@ def make_handler(verifier, session: BackendSession, origin_secret: str, upstream
                     json.loads(body or b'{}')
                 except ValueError:
                     return self.refuse(400, 'invalid JSON', route)
+            return self.proxy(path, body, route)
+
+        def proxy(self, path, body, route):
             try:
                 status, kind, data = self.forward(path, body, session.get())
                 if status == 401:    # backend restarted or session revoked: one retry with a new one
