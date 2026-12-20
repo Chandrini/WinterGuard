@@ -1,4 +1,4 @@
-import {useEnhanced} from '../vector/mode'
+import {useEnhanced,pipeViewFromUrl} from '../vector/mode'
 import {PhaseSection} from '../vector/PhaseSection'
 import {useTimeline,type Timeline} from '../../landfill/clock'
 import {lazy,Suspense,useCallback,useEffect,useMemo,useRef,useState} from 'react'
@@ -13,6 +13,7 @@ import {quantities,scaleValue,type Field} from './passage'
 import './lab.css'
 use([LineChart,GridComponent,TooltipComponent,MarkLineComponent,CanvasRenderer])
 const Scene=lazy(()=>import('../PipeScene').then(m=>({default:m.PipeScene})))
+const Profile=lazy(()=>import('../vector/ProfileView').then(m=>({default:m.ProfileView})))
 const reference=mockScenarioProvider.load('branch-a','cold-snap').frames[0]
 export const local:SpatialProvider={
   run(config,signal){
@@ -126,7 +127,7 @@ export function Replay({run,onRenderFrame,shared,pin,onPin}:{run:SpatialRun;onRe
   const index=pin??station
   const internal=useTimeline(run.frames.length-1,c.snapshotS,Math.floor((run.frames.length-1)*.75))
   const {step,playing,play,speed,setSpeed,visual,seek}=shared??internal
-  const [view,setView]=useState<SectionView>('cutaway')
+  const [view,setView]=useState<SectionView|'profile'>(()=>enhanced&&pipeViewFromUrl()==='profile'?'profile':'cutaway')
   const [field,setField]=useState<Field|'flow'>('flow')
   const [quality,setQuality]=useState(1)
   const [particles,setParticles]=useState(true)
@@ -148,7 +149,8 @@ export function Replay({run,onRenderFrame,shared,pin,onPin}:{run:SpatialRun;onRe
   const status=!Number.isFinite(frame.flowM3h)?'Unavailable':frame.elapsedS>=c.heaterStartS && frame.heaterWh>0?(warning?'Heating':'Heat applied'):
     v.iceKg[index]>0?'Freezing':v.waterKg[index]>0?'Condensate':'Dry'
   const meters=(x:number)=>num(x*(feet?3.280839895:1))+(feet?' ft':' m')
-  const truncated=view==='cross-section'||quality===0 && field!=='flow'
+  const profile=enhanced&&view==='profile'
+  const truncated=!profile&&(view==='cross-section'||quality===0 && field!=='flow')
   return <>
     <div className="wg-workspace">
       <div className="wg-visual">
@@ -157,9 +159,10 @@ export function Replay({run,onRenderFrame,shared,pin,onPin}:{run:SpatialRun;onRe
             <option value="flow">Gas particles</option>
             {Object.entries(quantities).map(([key,[label]])=><option key={key} value={key}>{label}</option>)}
           </select>
-          <select aria-label="Spatial view" value={view} onChange={e=>setView(e.target.value as SectionView)}>
+          <select aria-label="Spatial view" value={view} onChange={e=>setView(e.target.value as SectionView|'profile')}>
             <option value="cutaway">Cutaway</option><option value="transparent">Transparent</option>
             <option value="cross-section">Cross-section</option>
+            {enhanced&&<option value="profile">Physical profile · 2.3C.2 preview</option>}
           </select>
           <select aria-label="Quality" value={quality} onChange={e=>setQuality(+e.target.value)}>
             <option value="0">Low · slices</option><option value="1">Medium</option><option value="2">High</option>
@@ -167,10 +170,12 @@ export function Replay({run,onRenderFrame,shared,pin,onPin}:{run:SpatialRun;onRe
           <button aria-pressed={particles} onClick={()=>setParticles(!particles)}>Particles</button>
           <button onClick={()=>setReset(reset+1)}>Reset view</button>
         </div>
-        <div className="wg-stage" data-testid="spatial-stage">
+        <div className="wg-stage" data-testid="spatial-stage" data-view={profile?'profile':'window'}>
+          {profile?<div className="wg-stage-canvas"><Suspense fallback="Loading…"><Profile key={reset} run={run} frame={frame}
+              index={index} onPin={select} field={field} range={range} clock={visual} playing={playing} onRenderFrame={onRenderFrame}/></Suspense></div>:<>
           <div className="wg-stage-canvas">
             <Suspense fallback="Loading…"><Scene key={reset} asset={asset} frame={reference}
-              playing={playing} overlay="flow" time={frame.elapsedS} view={truncated?'cross-section':view}
+              playing={playing} overlay="flow" time={frame.elapsedS} view={truncated?'cross-section':view as SectionView}
               onRenderFrame={onRenderFrame}
               spatial={{run,frame,index,field,quality,range,clock:visual,showParticles:particles,slice:truncated}}/></Suspense>
           </div>
@@ -178,6 +183,7 @@ export function Replay({run,onRenderFrame,shared,pin,onPin}:{run:SpatialRun;onRe
             <span>{truncated?'Section':'Straightened local window'} · Ø{num(c.diameterM*1000,0)} mm</span></div>
           <div className="wg-stage-legend">{field==='flow'? 'Illustrative tracers · '+(!Number.isFinite(frame.flowM3h)?'Unavailable':frame.flowM3h===0?'Stopped':frame.flowM3h>0?'→ Forward':'← Reverse'):
             <>{quantities[field][0]} · {quantities[field][1]} <span className="sp-ramp"/> {num(range[0])} – {num(range[1])} · pinned {num(scaleValue(field,v[field][index]),4)}</>}</div>
+          </>}
         </div>
         <div className="sp-row">
           <button aria-label="Previous cell" onClick={()=>select(index-1)}>‹</button>

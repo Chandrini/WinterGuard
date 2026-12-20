@@ -49,3 +49,15 @@ all 2.3C.1 manifest checksums and the 2.3B asset audit. The separate Phase 5
 demo reported matching replay and an intact audit. Hardware and Windows browser
 acceptance remain for local review. The prior 2.3B branch remains a rollback
 point for previewing the same renderer without the 2.3C.1 asset package.
+
+## 2.3C.2 physical pipe profile (opt-in, on twin-2.3d-p0)
+
+Adds a fourth detailed-inspection view, Physical profile, behind `?pipe=profile` and the view selector
+(enhanced renderer only; the straightened window stays the default). True Branch A sag and developed
+stations, half-section shell at physical radii, phase solids from the shared snapshot, ribbon gas marks
+bounded by the same phase partition, 2.3C.1 service flanges at the two mapped 2.3B seats, wall and
+open-gas scalars, conflict / sealed / missing flags and a profile locator. Solver, provider, embed
+interface, four-well preview and backend unchanged. See docs/integration/twin-2.3c.2-notes.md.
+
+Verified in the Linux sandbox (SwiftShader): production build, 33/33 Playwright (24 existing + 9 new),
+tools/check.py 48 OK, 2.3C.1 checksums 8/8. Windows, hardware GPU and physical mobile remain unverified.
