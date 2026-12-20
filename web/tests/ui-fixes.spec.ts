@@ -15,7 +15,7 @@ async function login(page: Page) {
   await page.goto('/');
   await page.getByText('Get Started').click();
   await page.getByRole('button', {name:'Winnipeg'}).click();
-  await expect(page.locator('.globe')).toHaveAttribute('data-view', '49.9,-97.1', {timeout:10000});
+  await expect(page.locator('.globe')).toHaveAttribute('data-view', '49.9,-97.1', {timeout:30000});
   await page.getByText('Next: your pipes').click();
   await page.getByText('Continue to login').click();
   await page.getByRole('button', {name:'Login'}).click();
@@ -33,15 +33,18 @@ test('labels toggle hides equipment tags in the standalone twin', async ({page})
 });
 
 test('globe turns to the chosen place, including a repeat pick after dragging away', async ({page}) => {
+  // Four globe turns plus a drag. On a Windows machine whose headless Chromium renders WebGL slowly this needed
+  // more than 120 s (20 Dec run). Only the waiting time is longer; every assertion is unchanged.
+  test.setTimeout(240_000);
   await page.route('https://api.open-meteo.com/**', route => route.fulfill({
     json: {daily: {temperature_2m_min: [-15], wind_speed_10m_max: [3]}}
   }));
   await page.goto('/');
   await page.getByText('Get Started').click();
   await page.getByRole('button', {name:'Harbin'}).click();
-  await expect(page.locator('.globe')).toHaveAttribute('data-view', '45.8,126.5', {timeout:10000});
+  await expect(page.locator('.globe')).toHaveAttribute('data-view', '45.8,126.5', {timeout:30000});
   await page.getByRole('button', {name:'Anchorage'}).click();
-  await expect(page.locator('.globe')).toHaveAttribute('data-view', '61.2,-149.9', {timeout:10000});
+  await expect(page.locator('.globe')).toHaveAttribute('data-view', '61.2,-149.9', {timeout:30000});
   const box = (await page.locator('.globe canvas').boundingBox())!;
   await page.mouse.move(box.x + box.width * .7, box.y + box.height / 2);
   await page.mouse.down();
@@ -49,7 +52,7 @@ test('globe turns to the chosen place, including a repeat pick after dragging aw
   await page.mouse.up();
   await expect(page.locator('.globe')).not.toHaveAttribute('data-view', '61.2,-149.9', {timeout:20000});
   await page.getByRole('button', {name:'Anchorage'}).click();
-  await expect(page.locator('.globe')).toHaveAttribute('data-view', '61.2,-149.9', {timeout:10000});
+  await expect(page.locator('.globe')).toHaveAttribute('data-view', '61.2,-149.9', {timeout:30000});
 });
 
 test('engineering workspace: labels, full width, no duplicate monitoring readings, no nested scroll', async ({page}) => {

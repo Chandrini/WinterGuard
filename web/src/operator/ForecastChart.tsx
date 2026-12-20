@@ -52,16 +52,12 @@ export default function ForecastChart({series}: {series: SeriesPoint[]}) {
     line('Pool · cold forcing', COLD, false, s => s.trial.end_temp_k - 273.15),
     line('Pool · current inputs', BASE, true, s => s.baseline.end_temp_k - 273.15),
   ]};
-  const residual = Math.max(...series.flatMap(s => [s.trial.max_mass_residual_kg ?? 0, s.baseline.max_mass_residual_kg ?? 0]));
-  const energy = Math.max(...series.flatMap(s => [s.trial.max_energy_residual_j ?? 0, s.baseline.max_energy_residual_j ?? 0]));
   return <figure className="forecast-chart" data-points={series.length}>
     <div className="forecast-plots">
       <Plot label="Ice and liquid mass per solver step, cold forcing against current inputs" option={mass}/>
       <Plot label="Pool temperature per solver step, cold forcing against current inputs" option={temperature}/>
     </div>
-    <figcaption>Backend solver steps 1–{series.length} ({series[0].time_s / 60}-min interval), no interpolation.
-      Solid = cold forcing, dashed = current inputs. Conservation check: max mass residual {residual.toExponential(1)} kg,
-      max energy residual {energy.toExponential(1)} J.
-      {series.every(s => Math.abs(s.trial.end_temp_k - 273.15) < 1e-9) && ' Under cold forcing the pool stays at 0 °C while water turns to ice (latent plateau).'}</figcaption>
+    <figcaption>Backend solver steps 1–{series.length}, one per {series[0].time_s / 60} min, no interpolation. Solid = cold forcing, dashed = current inputs.
+      {series.every(s => Math.abs(s.trial.end_temp_k - 273.15) < 1e-9) && ' Under cold forcing the pool holds at 0 °C while water freezes (latent plateau).'}</figcaption>
   </figure>;
 }

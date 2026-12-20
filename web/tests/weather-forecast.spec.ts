@@ -27,6 +27,7 @@ async function login(page: Page, operator: string) {
 function backend(page: Page, opts: {refuse?: boolean} = {}) {
   const seen: {method: string; url: string; body: unknown}[] = [];
   let runs = 0;
+  let stream = 'PAUSED';
   page.route('**/api/**', async (route: Route) => {
     const req = route.request();
     const url = new URL(req.url()).pathname;
@@ -44,6 +45,12 @@ function backend(page: Page, opts: {refuse?: boolean} = {}) {
     if (/runs\/run\d$/.test(url)) return route.fulfill({json: opts.refuse
       ? {state: 'UNAVAILABLE', result: {status: 'UNAVAILABLE', missing: ['wall', 'synchronized measurements']}}
       : {state: 'COMPLETED', result: {status: 'SIMULATED', series: lab.series}}});
+    if (url === LAB + 'streams/0/20') return route.fulfill({json: {items: [{id: 's1', state: stream, version: 1, samples: 20, counts: {}}]}});
+    const act = url.match(/streams\/s1\/(resume|pause)$/);
+    if (act) { stream = act[1] === 'resume' ? 'RUNNING' : 'PAUSED'; return route.fulfill({status: 201, json: {id: 's1', state: stream, version: 2}}); }
+    if (/streams\/s1\/tick$/.test(url)) return route.fulfill({status: 409, json: {code: 'NOT_DUE'}});
+    if (url === LAB + 'twin/branch-a') return route.fulfill({json: {diagnostics: {wall: {status: 'HEALTHY'},
+      liquid_mass: {status: 'HEALTHY'}, ice_mass: {status: 'SUSPECT', reasons: ['RECOVERING']}, pool_temperature: {status: 'HEALTHY'}}}});
     if (/runs\/run1\/compare\/run2$/.test(url)) return route.fulfill({json: lab.compare});
     if (/runs\/run2\/interventions$/.test(url)) return route.fulfill({json: lab.interventions});
     return route.fulfill({status: 404, json: {code: 'NOT_FOUND'}});
@@ -85,7 +92,13 @@ test('duty supervisor: declare, forecast, solver-evaluated interventions, end wi
   await expect(page.locator('.forecast-chart figcaption')).toContainText('latent plateau');
   await expect(page.locator('.forecast')).toContainText('approval NOT GRANTED');
   await expect(page.locator('.forecast')).toContainText('BOUNDS UNAVAILABLE');
-  await expect(page.locator('.forecast')).toContainText('Backend component simulation · SYNTHETIC LAB');
+  await expect(page.locator('.forecast .fc-head')).toContainText('SYNTHETIC LAB');
+  await expect(page.locator('.forecast')).toContainText('not monitoring readings');
+  // Long caveats are kept, folded under Details; heating without verified bounds is not in the main view.
+  await expect(page.locator('.fc-details')).toContainText('component only');
+  await expect(page.locator('.fc-details')).toContainText('max mass residual');
+  await expect(page.locator('.forecast > p', {hasText: 'Heating'})).toHaveCount(0);
+  await expect(page.locator('.fc-options tbody tr')).toHaveCount(3);
   await expect(page.locator('.forecast')).toContainText('not closure evidence');
   const created = seen.filter(s => s.url === LAB + 'runs').map(s => s.body as Record<string, unknown>);
   expect(created.map(b => [b.scenario, b.initial, b.target])).toEqual([['baseline', 'current', 'branch-a'], ['cold', 'snap1', 'branch-a']]);
@@ -115,4 +128,42 @@ test('no backend: declaration fails visibly and monitoring keeps working', async
   await expect(page.locator('.summary')).toContainText('Normal mode');
   await page.getByText('Header pressure change').first().click();
   await expect(page.locator('.record')).toContainText('case-1');
+});
+
+test('fresh LAB readings: early tick (NOT_DUE) is a quiet note, sensors show as status chips', async ({page}) => {
+  backend(page);
+  await login(page, 'demo-duty');
+  await page.getByRole('button', {name:'Declare extreme weather'}).click();
+  await page.getByText('Header pressure change').first().click();
+  await page.getByRole('button', {name:'Collect fresh LAB readings'}).click();
+  await expect(page.locator('.fc-sensors')).toContainText('Next sample not due yet');
+  await expect(page.locator('.fc-chips li')).toHaveCount(4);
+  await expect(page.locator('.fc-chips li.warn')).toContainText('SUSPECT');
+  await expect(page.locator('.fc-sensors')).toContainText('SIMULATED');
+  await expect(page.locator('.forecast [role=alert]')).toHaveCount(0);
+  await expect(page.locator('.forecast')).not.toContainText('Changed by someone else');
+});
+
+test('LAB feed and last forecast survive leaving the incident; ending the declaration pauses the feed', async ({page}) => {
+  test.setTimeout(120000);
+  const seen = backend(page);
+  await login(page, 'demo-duty');
+  await page.getByRole('button', {name:'Declare extreme weather'}).click();
+  await page.getByText('Header pressure change').first().click();
+  await page.getByRole('button', {name:'Collect fresh LAB readings'}).click();
+  await expect(page.locator('.fc-chips li')).toHaveCount(4);
+  await page.getByRole('button', {name:/Run for branch-a instead/}).click();
+  await expect(page.locator('.forecast-table')).toContainText('-20.15 °C');
+  // Leave for the Overview and come back: no pause was sent, chips and results are still there.
+  await page.getByRole('button', {name:'Overview'}).click();
+  await page.getByRole('button', {name:'Active incidents'}).click();
+  await page.getByText('Header pressure change').first().click();
+  await expect(page.getByRole('button', {name:'Pause LAB sensor feed'})).toBeVisible();
+  await expect(page.locator('.fc-chips li')).toHaveCount(4);
+  await expect(page.locator('.forecast-table')).toContainText('-20.15 °C');
+  expect(seen.some(s => s.url.endsWith('/pause'))).toBe(false);
+  await page.getByRole('button', {name:'Overview'}).click();
+  await page.getByRole('button', {name:'End declaration'}).click();
+  await expect(page.locator('.weather')).toContainText('Incidents stay open');
+  await expect.poll(() => seen.some(s => s.url.endsWith('/streams/s1/pause'))).toBe(true);
 });
