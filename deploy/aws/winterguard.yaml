@@ -31,9 +31,17 @@ Parameters:
   BudgetUsd:
     Type: Number
     Default: 5
+  CreateSsmRole:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Optional IAM role for Session Manager debugging. Leave false if your account cannot create IAM roles.
   LatestAmiId:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Conditions:
+  WithSsm: !Equals [!Ref CreateSsmRole, 'true']
 
 Resources:
   # ---------- Sign-in ----------
@@ -73,6 +81,7 @@ Resources:
   # ---------- Backend host ----------
   InstanceRole:
     Type: AWS::IAM::Role
+    Condition: WithSsm
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -84,6 +93,7 @@ Resources:
         - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore   # Session Manager shell, no SSH key or port 22
   InstanceProfile:
     Type: AWS::IAM::InstanceProfile
+    Condition: WithSsm
     Properties:
       Roles: [!Ref InstanceRole]
   BackendSecurityGroup:
@@ -100,7 +110,7 @@ Resources:
     Properties:
       ImageId: !Ref LatestAmiId
       InstanceType: !Ref InstanceType
-      IamInstanceProfile: !Ref InstanceProfile
+      IamInstanceProfile: !If [WithSsm, !Ref InstanceProfile, !Ref AWS::NoValue]
       SecurityGroupIds: [!GetAtt BackendSecurityGroup.GroupId]
       MetadataOptions:
         HttpTokens: required
@@ -156,8 +166,35 @@ Resources:
           [Install]
           WantedBy=multi-user.target
           UNIT
+          # Auto-update: every 3 minutes, follow the pushed branch and restart only if it changed.
+          cat > /opt/wg/update.sh <<'SH'
+          #!/bin/bash
+          set -e
+          cd /opt/wg/app
+          old=$(sudo -u wg git rev-parse HEAD)
+          sudo -u wg git fetch --depth 1 origin "$1"
+          sudo -u wg git reset --hard FETCH_HEAD
+          if [ "$old" != "$(sudo -u wg git rev-parse HEAD)" ]; then systemctl restart wg-backend wg-gateway; fi
+          SH
+          chmod 755 /opt/wg/update.sh
+          cat > /etc/systemd/system/wg-update.service <<UNIT
+          [Unit]
+          Description=WinterGuard follow branch ${RepoBranch}
+          [Service]
+          Type=oneshot
+          ExecStart=/opt/wg/update.sh ${RepoBranch}
+          UNIT
+          cat > /etc/systemd/system/wg-update.timer <<UNIT
+          [Unit]
+          Description=WinterGuard update every 3 minutes
+          [Timer]
+          OnBootSec=3min
+          OnUnitActiveSec=3min
+          [Install]
+          WantedBy=timers.target
+          UNIT
           systemctl daemon-reload
-          systemctl enable --now wg-backend.service wg-gateway.service
+          systemctl enable --now wg-backend.service wg-gateway.service wg-update.timer
 
   # ---------- Web app ----------
   SiteBucket:
@@ -276,3 +313,5 @@ Outputs:
     Value: !Ref AWS::Region
   BackendInstanceId:
     Value: !Ref Backend
+  DeployedBranch:
+    Value: !Ref RepoBranch

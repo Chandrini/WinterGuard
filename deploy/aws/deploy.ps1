@@ -2,13 +2,17 @@
 # Run from the repository ROOT, on the branch the EC2 host will clone (pushed to GitHub first):
 #   powershell -ExecutionPolicy Bypass -File deploy\aws\deploy.ps1 -BudgetEmail you@example.com
 # Needs: AWS CLI v2 signed in to the ONE team account (aws sts get-caller-identity works), Node, npm.
+# Region: -Region, else the CLI's configured region. Prefer deploy/aws/deploy.sh in AWS CloudShell (no keys needed).
 param(
   [Parameter(Mandatory=$true)][string]$BudgetEmail,
   [string]$StackName = 'winterguard',
-  [string]$Region = 'ap-south-1',
-  [string]$Branch = 'integration/b-baseline'
+  [string]$Region = '',
+  [string]$Branch = 'integration/b-baseline',
+  [ValidateSet('true','false')][string]$SsmRole = 'false'
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Region) { $Region = "$(aws configure get region)".Trim() }
+if (-not $Region) { Write-Host 'STOPPED: no region. Pass -Region or run aws configure.' -ForegroundColor Red; exit 1 }
 function Step($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
 function Need($ok, $m) { if (-not $ok) { Write-Host "STOPPED: $m" -ForegroundColor Red; exit 1 } }
 
@@ -38,7 +42,7 @@ $secret = (Get-Content -Raw $secretFile).Trim()
 Step 'CloudFormation (first run takes about 10-15 minutes)'
 aws cloudformation deploy --region $Region --stack-name $StackName --template-file deploy\aws\winterguard.yaml `
   --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset --parameter-overrides `
-  "OriginSecret=$secret" "CloudFrontPrefixListId=$pl" "BudgetEmail=$BudgetEmail" "RepoBranch=$Branch"
+  "OriginSecret=$secret" "CloudFrontPrefixListId=$pl" "BudgetEmail=$BudgetEmail" "RepoBranch=$Branch" "CreateSsmRole=$SsmRole"
 Need ($LASTEXITCODE -eq 0) 'Stack deploy failed. See CloudFormation > Events in the console.'
 $out = @{}
 (aws cloudformation describe-stacks --region $Region --stack-name $StackName --query 'Stacks[0].Outputs' --output json | ConvertFrom-Json) |
@@ -59,4 +63,5 @@ aws cloudfront create-invalidation --distribution-id $out.DistributionId --paths
 
 Write-Host "`nDone. Site: $($out.SiteUrl)" -ForegroundColor Green
 Write-Host "Create sign-in users with: deploy\aws\add-user.ps1 -UserPoolId $($out.UserPoolId) -Region $Region -UserName demo-gas-A"
-Write-Host "Backend log (no SSH): aws ssm start-session --target $($out.BackendInstanceId) --region $Region, then: sudo journalctl -u wg-gateway -u wg-backend -n 50"
+Write-Host "The backend follows origin/${Branch}: pushes reach it within about 3 minutes. Rerun this script for web changes."
+Write-Host "Backend log (no SSH, only if deployed with -SsmRole true): aws ssm start-session --target $($out.BackendInstanceId) --region $Region, then: sudo journalctl -u wg-gateway -u wg-backend -n 50"
