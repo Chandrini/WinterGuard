@@ -1,0 +1,15 @@
+{
+  "required": [
+    "wall_c",
+    "pressure_gauge_pa",
+    "dry_flow_actual_m3h",
+    "pool_depth_m"
+  ],
+  "supporting": [
+    "methane_dry_fraction"
+  ],
+  "hold_seconds": null,
+  "maximum_age_seconds": null,
+  "automatic_closure": false,
+  "terminal": "READY_FOR_REVIEW"
+}

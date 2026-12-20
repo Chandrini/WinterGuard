@@ -1,0 +1,229 @@
+{
+  "facility": [
+    200,
+    {
+      "facility_id": "hansville-landfill",
+      "dataset_scope": "hansville-2024-monitoring",
+      "is_synthetic": false,
+      "connectivity_known": false,
+      "active_assets_count": 31,
+      "decommissioned_assets": [
+        "S-1",
+        "N1-N5-SERIES"
+      ],
+      "monitoring_points_count": 21,
+      "capabilities": {
+        "AVAILABLE": [
+          "documented_si_normalization_and_provenance",
+          "source_quality_and_thermal_record_screening",
+          "observed_blower_port_temp_rise",
+          "single_point_saturation_vapour_pressure",
+          "condensate_tank_inventory_tracking"
+        ],
+        "CONDITIONALLY_COMPUTABLE": [
+          "instrument_calibrated_pressure_and_wellhead_diagnostic",
+          "metered_vs_blower_scfm_comparison",
+          "gas_mixture_thermophysical_properties",
+          "calibrated_scfm_mass_flow",
+          "calibrated_absolute_pressure",
+          "blower_sensible_enthalpy_rate",
+          "ambient_weather_boundary_correlation",
+          "exact_condensate_tank_accumulation_rate"
+        ],
+        "UNAVAILABLE": [
+          "spatial_pipe_network_hydraulics",
+          "spatial_pipe_wall_and_soil_thermal_profile",
+          "actual_condensation_rate_and_cooling_yield",
+          "pipe_low_point_depth_and_sump_s2_volume",
+          "ice_formation_and_blockage_forecast",
+          "network_wide_winter_scenario_prediction"
+        ]
+      },
+      "unavailable_topology": {
+        "status": "UNAVAILABLE",
+        "subject": "hansville-landfill:topology",
+        "reason": "Pipe connectivity, segment lengths, elevations, and slopes are absent from reference datasets.",
+        "missing_fields": [
+          "edges",
+          "length_m",
+          "elevation_m_navd88",
+          "material"
+        ],
+        "required_documents": [
+          "As-built LFG collection system drawings / CAD / GIS topology",
+          "As-built pipe profile survey (NAVD88)"
+        ]
+      }
+    }
+  ],
+  "ingest": [
+    201,
+    {
+      "status": "INGESTED",
+      "opened_incidents": [
+        "inc-ce57a144ab8b4ce0df0db6997c1aa9dc"
+      ]
+    }
+  ],
+  "duplicate": [
+    200,
+    {
+      "status": "DUPLICATE_NOOP",
+      "dedup_key": [
+        "r1",
+        "candidate",
+        "branch-a",
+        1
+      ]
+    }
+  ],
+  "detail": [
+    200,
+    {
+      "incident_id": "inc-ce57a144ab8b4ce0df0db6997c1aa9dc",
+      "asset_id": "branch-a",
+      "sensor_id": "sensor-wall_c",
+      "department": "thermal",
+      "lead_sector": "A",
+      "sectors": [
+        "A"
+      ],
+      "owner": "demo-thermal-A",
+      "state": "OPEN",
+      "version": 1,
+      "opened_at": "2026-12-18T12:01:00Z",
+      "run_id": "r1",
+      "variant": "candidate",
+      "reason": "MISSING",
+      "synthetic_fixture": true,
+      "inspection_ref": null,
+      "review_snapshot": null
+    }
+  ],
+  "ack": [
+    200,
+    {
+      "incident_id": "inc-ce57a144ab8b4ce0df0db6997c1aa9dc",
+      "asset_id": "branch-a",
+      "sensor_id": "sensor-wall_c",
+      "department": "thermal",
+      "lead_sector": "A",
+      "sectors": [
+        "A"
+      ],
+      "owner": "demo-thermal-A",
+      "state": "ACKNOWLEDGED",
+      "version": 2,
+      "opened_at": "2026-12-18T12:01:00Z",
+      "run_id": "r1",
+      "variant": "candidate",
+      "reason": "MISSING",
+      "synthetic_fixture": true,
+      "inspection_ref": null,
+      "review_snapshot": null
+    }
+  ],
+  "review": [
+    200,
+    {
+      "incident_id": "inc-ce57a144ab8b4ce0df0db6997c1aa9dc",
+      "asset_id": "branch-a",
+      "sensor_id": "sensor-wall_c",
+      "department": "thermal",
+      "lead_sector": "A",
+      "sectors": [
+        "A"
+      ],
+      "owner": "demo-thermal-A",
+      "state": "READY_FOR_REVIEW",
+      "version": 3,
+      "opened_at": "2026-12-18T12:01:00Z",
+      "run_id": "r1",
+      "variant": "candidate",
+      "reason": "MISSING",
+      "synthetic_fixture": true,
+      "inspection_ref": "inspection",
+      "review_snapshot": {
+        "by": "demo-thermal-A",
+        "inspection_ref": "inspection",
+        "at": "2026-12-18T12:05:00Z",
+        "evidence_at": [
+          "2026-12-18T12:02:00Z"
+        ],
+        "freshness_window": "NOT_SITE_DEFINED: evidence must postdate incident opening; no maximum age configured",
+        "predicates_self_attested": true
+      }
+    }
+  ],
+  "reassign": [
+    200,
+    {
+      "incident_id": "inc-ce57a144ab8b4ce0df0db6997c1aa9dc",
+      "asset_id": "branch-a",
+      "sensor_id": "sensor-wall_c",
+      "department": "thermal",
+      "lead_sector": "A",
+      "sectors": [
+        "A"
+      ],
+      "owner": "demo-duty",
+      "state": "OPEN",
+      "version": 4,
+      "opened_at": "2026-12-18T12:01:00Z",
+      "run_id": "r1",
+      "variant": "candidate",
+      "reason": "MISSING",
+      "synthetic_fixture": true,
+      "inspection_ref": null,
+      "review_snapshot": null
+    }
+  ],
+  "declare": [
+    201,
+    {
+      "status": "DECLARED",
+      "active_event_id": "freeze"
+    }
+  ],
+  "already": [
+    200,
+    {
+      "status": "ALREADY_DECLARED",
+      "event_id": "freeze"
+    }
+  ],
+  "clear": [
+    200,
+    {
+      "status": "CLEARED",
+      "active_event_id": null
+    }
+  ],
+  "hidden": [
+    403,
+    {
+      "error": "incident unavailable",
+      "code": "INCIDENT_UNAVAILABLE"
+    }
+  ],
+  "invalid": [
+    422,
+    {
+      "error": "invalid synthetic observation v1",
+      "code": "INVALID_OBSERVATION"
+    }
+  ],
+  "revoke": [
+    200,
+    {
+      "status": "REVOKED"
+    }
+  ],
+  "denied": [
+    401,
+    {
+      "error": "valid server-issued session required",
+      "code": "AUTHENTICATION_REQUIRED"
+    }
+  ]
+}

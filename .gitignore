@@ -221,3 +221,37 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# WinterGuard security exclusions
+.env
+.env.*
+!.env.example
+**/.aws/
+**/.ssh/
+**/certs/
+**/secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.crt
+*.cer
+*.tfstate*
+*.tfvars
+.aws-sam/
+samconfig.toml
+.venv/
+__pycache__/
+node_modules/
+dist/
+build/
+coverage/
+*.log
+*.jsonl
+*.sqlite*
+*.db
+*.zip
+*.har
+private-data/
+.claude/settings.local.json

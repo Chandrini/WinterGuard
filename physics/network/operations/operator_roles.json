@@ -1,0 +1,60 @@
+{
+  "synthetic": true,
+  "assignments": [
+    {
+      "subject": "demo-gas-A",
+      "department": "gas",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-gas-B",
+      "department": "gas",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-thermal-A",
+      "department": "thermal",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-thermal-B",
+      "department": "thermal",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-mechanical-A",
+      "department": "mechanical",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-mechanical-B",
+      "department": "mechanical",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-liquid-A",
+      "department": "liquid",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-liquid-B",
+      "department": "liquid",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-environment-A",
+      "department": "environment",
+      "sector": "A"
+    },
+    {
+      "subject": "demo-environment-B",
+      "department": "environment",
+      "sector": "B"
+    },
+    {
+      "subject": "demo-duty",
+      "department": "supervision",
+      "sector": "*"
+    }
+  ]
+}

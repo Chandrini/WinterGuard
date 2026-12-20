@@ -1,0 +1,317 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  WinterGuard hackathon deployment (synthetic LAB only). CloudFront + S3 for the web app,
+  /api/* to one EC2 instance running the unchanged backend behind deploy/aws/gateway.py,
+  Amazon Cognito sign-in, and a monthly cost budget alarm.
+
+Parameters:
+  RepoUrl:
+    Type: String
+    Default: https://github.com/Chandrini/WinterGuard.git
+  RepoBranch:
+    Type: String
+    Default: integration/b-baseline
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small]
+  OriginSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    AllowedPattern: '[A-Za-z0-9]+'
+    Description: Random letters and digits, 32 or more. CloudFront sends it; the gateway requires it.
+  CloudFrontPrefixListId:
+    Type: String
+    AllowedPattern: 'pl-[0-9a-f]+'
+    Description: Managed prefix list com.amazonaws.global.cloudfront.origin-facing in this region.
+  BudgetEmail:
+    Type: String
+    Description: Email for the cost alarm.
+  BudgetUsd:
+    Type: Number
+    Default: 5
+  CreateSsmRole:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Optional IAM role for Session Manager debugging. Leave false if your account cannot create IAM roles.
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Conditions:
+  WithSsm: !Equals [!Ref CreateSsmRole, 'true']
+
+Resources:
+  # ---------- Sign-in ----------
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub '${AWS::StackName}-operators'
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: admin_only
+            Priority: 1
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: winterguard-web
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 1
+      IdTokenValidity: 1
+      RefreshTokenValidity: 1
+      TokenValidityUnits:
+        AccessToken: hours
+        IdToken: hours
+        RefreshToken: days
+
+  # ---------- Backend host ----------
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Condition: WithSsm
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore   # Session Manager shell, no SSH key or port 22
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Condition: WithSsm
+    Properties:
+      Roles: [!Ref InstanceRole]
+  BackendSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Gateway port reachable from CloudFront only
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+  Backend:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !If [WithSsm, !Ref InstanceProfile, !Ref AWS::NoValue]
+      SecurityGroupIds: [!GetAtt BackendSecurityGroup.GroupId]
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true}
+      Tags:
+        - {Key: Name, Value: !Sub '${AWS::StackName}-backend'}
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y git python3.12 || dnf install -y git
+          PY=$(command -v python3.12 || true)
+          if [ -z "$PY" ]; then
+            curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
+            UV_PYTHON_INSTALL_DIR=/opt/python /usr/local/bin/uv python install 3.12
+            PY=$(UV_PYTHON_INSTALL_DIR=/opt/python /usr/local/bin/uv python find 3.12)
+          fi
+          id wg || useradd --system --create-home --home-dir /opt/wg wg
+          sudo -u wg git clone --depth 1 --branch '${RepoBranch}' '${RepoUrl}' /opt/wg/app
+          install -m 600 -o wg -g wg /dev/null /opt/wg/gateway.env
+          cat > /opt/wg/gateway.env <<ENV
+          WG_COGNITO_REGION=${AWS::Region}
+          WG_COGNITO_POOL_ID=${UserPool}
+          WG_COGNITO_CLIENT_ID=${UserPoolClient}
+          WG_ORIGIN_SECRET=${OriginSecret}
+          ENV
+          cat > /etc/systemd/system/wg-backend.service <<UNIT
+          [Unit]
+          Description=WinterGuard backend (synthetic LAB, loopback only)
+          After=network-online.target
+          [Service]
+          User=wg
+          WorkingDirectory=/opt/wg/app
+          ExecStart=$PY -m backend.dev_server
+          Restart=always
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          cat > /etc/systemd/system/wg-gateway.service <<UNIT
+          [Unit]
+          Description=WinterGuard gateway (Cognito check, LAB allow-list)
+          After=wg-backend.service
+          Requires=wg-backend.service
+          [Service]
+          User=wg
+          WorkingDirectory=/opt/wg/app
+          EnvironmentFile=/opt/wg/gateway.env
+          ExecStartPre=/bin/sleep 5
+          ExecStart=$PY -m deploy.aws.gateway
+          Restart=always
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          # Auto-update: every 3 minutes, follow the pushed branch and restart only if it changed.
+          cat > /opt/wg/update.sh <<'SH'
+          #!/bin/bash
+          set -e
+          cd /opt/wg/app
+          old=$(sudo -u wg git rev-parse HEAD)
+          sudo -u wg git fetch --depth 1 origin "$1"
+          sudo -u wg git reset --hard FETCH_HEAD
+          if [ "$old" != "$(sudo -u wg git rev-parse HEAD)" ]; then systemctl restart wg-backend wg-gateway; fi
+          SH
+          chmod 755 /opt/wg/update.sh
+          cat > /etc/systemd/system/wg-update.service <<UNIT
+          [Unit]
+          Description=WinterGuard follow branch ${RepoBranch}
+          [Service]
+          Type=oneshot
+          ExecStart=/opt/wg/update.sh ${RepoBranch}
+          UNIT
+          cat > /etc/systemd/system/wg-update.timer <<UNIT
+          [Unit]
+          Description=WinterGuard update every 3 minutes
+          [Timer]
+          OnBootSec=3min
+          OnUnitActiveSec=3min
+          [Install]
+          WantedBy=timers.target
+          UNIT
+          systemctl daemon-reload
+          systemctl enable --now wg-backend.service wg-gateway.service wg-update.timer
+
+  # ---------- Web app ----------
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+  SiteOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  SpaRewrite:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-spa'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Serve index.html for app routes such as /simulation-lab/landfill
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var r = event.request;
+          var last = r.uri.split('/').pop();
+          if (last.indexOf('.') === -1) { r.uri = '/index.html'; }
+          return r;
+        }
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: WinterGuard (synthetic LAB)
+        DefaultRootObject: index.html
+        HttpVersion: http2
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt SiteOac.Id
+            S3OriginConfig: {OriginAccessIdentity: ''}
+          - Id: api
+            DomainName: !GetAtt Backend.PublicDnsName
+            CustomOriginConfig:
+              HTTPPort: 8080
+              OriginProtocolPolicy: http-only
+            OriginCustomHeaders:
+              - HeaderName: X-Origin-Verify
+                HeaderValue: !Ref OriginSecret
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6        # Managed-CachingOptimized
+          Compress: true
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt SpaRewrite.FunctionMetadata.FunctionARN
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad      # Managed-CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac  # Managed-AllViewerExceptHostHeader
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  # ---------- Cost guard ----------
+  CostBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub '${AWS::StackName}-monthly'
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: !Ref BudgetUsd, Unit: USD}
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref BudgetEmail}]
+        - Notification: {NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref BudgetEmail}]
+
+Outputs:
+  SiteUrl:
+    Value: !Sub 'https://${Distribution.DomainName}'
+  BucketName:
+    Value: !Ref SiteBucket
+  DistributionId:
+    Value: !Ref Distribution
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  Region:
+    Value: !Ref AWS::Region
+  BackendInstanceId:
+    Value: !Ref Backend
+  DeployedBranch:
+    Value: !Ref RepoBranch

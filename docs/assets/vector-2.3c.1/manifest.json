@@ -1,0 +1,278 @@
+{
+  "name": "WinterGuard 2.3C.1 • Stage 4",
+  "date": "2026-12-19",
+  "baseline": {
+    "branch": "feature/digital-twin-2.3b",
+    "commit": "6f4a44ff0ebe1b7eecbfbe3f5b109792a3ccbd4e"
+  },
+  "proposalBranch": "feature/vector-2.3c-assets",
+  "scope": "Unintegrated assets and recipes. No new application behaviour or dependencies.",
+  "assetOrigin": "Project-authored editable Blender studies and marker sprite. Illustrative, not engineering certification. No external textures.",
+  "contents": {
+    "web/public/assets/vector-2.3c.1/fusion-seam.glb": {
+      "bytes": 9212,
+      "sha256": "02d2eae3e8c470779c00e509c5ecb3f916f0dcc05a8c0c077fdcfc3ca27e277f",
+      "role": "Optional external fusion bead instead of flange at approved joint; no default location.",
+      "triangles": 448,
+      "drawsUnbatched": 1,
+      "vertexIndexBytes": 8064,
+      "sizeMmXYZ": [
+        12.0,
+        228.0,
+        228.0
+      ],
+      "textures": 0
+    },
+    "web/public/assets/vector-2.3c.1/neck-collar-display.glb": {
+      "bytes": 15220,
+      "sha256": "eea84d22b85e5bd63dd13ed073b49d227268f56bfe06d931be7d9b73132adf3e",
+      "role": "Optional site display only, trap-a; align +X to +Y. Review centre 0.265 m below original trap origin. Do not create a penetration.",
+      "triangles": 480,
+      "drawsUnbatched": 2,
+      "vertexIndexBytes": 13248,
+      "sizeMmXYZ": [
+        70.0,
+        284.0,
+        284.0
+      ],
+      "textures": 0
+    },
+    "web/public/assets/vector-2.3c.1/service-flange.glb": {
+      "bytes": 87096,
+      "sha256": "d29ef4c793ac0f8c8440dd68a80d16ef66971bec1014f560b97203d2edf194bc",
+      "role": "External sleeve at existing or approved service seats, only when close; 222 mm nominal opening. Do not instantiate automatically.",
+      "triangles": 2528,
+      "drawsUnbatched": 3,
+      "vertexIndexBytes": 84288,
+      "sizeMmXYZ": [
+        112.0,
+        298.0,
+        298.0
+      ],
+      "textures": 0
+    },
+    "web/public/assets/vector-2.3c.1/markers.svg": {
+      "bytes": 3405,
+      "sha256": "249c2bda4e3619e189a0d3fcf053f60a04f537479aabcbef47302dbd0586dee9",
+      "role": "DOM symbol by registry field ID. Do not pin sensors without positions. LF normalized."
+    },
+    "docs/assets/vector-2.3c.1/runtime.mjs": {
+      "bytes": 11346,
+      "sha256": "1415eb81a20f97538094cb3f26cf95f216d22522ee24da5a27170504b0514462",
+      "role": "Isolated ES module with geometry, phase, field and ribbon helpers. No application imports or wire format."
+    },
+    "docs/assets/vector-2.3c.1/inputs.md": {
+      "bytes": 10654,
+      "sha256": "d675eb54559edc623bc1b4824a75ae41fc9848e915fbec4ac38c9eaf69c20a2d",
+      "role": "Provider compatibility matrix, 29 semantic rows."
+    },
+    "docs/assets/vector-2.3c.1/INTEGRATION.md": {
+      "bytes": 23020,
+      "sha256": "09aeff1d51ff3347dde5ccc2664a673f5d4fac165ad5ac9aa5c8c9f0dec8e1fd",
+      "role": "Master implementation, asset mapping, budget, release gates and rollback."
+    }
+  },
+  "integrity": "SHA256SUMS covers this manifest and seven payload files. It excludes itself. UTF-8 LF text.",
+  "unchangedDependenciesIn2.3B": {
+    "web/public/assets/vector-2.3a/blower.glb": {
+      "bytes": 349384,
+      "sha256": "ca578aa8733aff79bd2e8687fb95418535532ae627a86d99630235bc30ab920d"
+    },
+    "web/public/assets/vector-2.3a/lp-01.glb": {
+      "bytes": 201360,
+      "sha256": "190826b1008dd2f2eddbdf6fde094032e9310a08442632c23f38310096db408c"
+    },
+    "web/public/assets/vector-2.3a/ls-01.glb": {
+      "bytes": 64824,
+      "sha256": "0bd4afa298156d84f16d36714524ee69918e127010bcd5e43488a35f75a0e076"
+    },
+    "web/public/assets/vector-2.3a/lt-01.glb": {
+      "bytes": 279288,
+      "sha256": "35b19c20dc7c83ad15d2164584e32bae223412fc570949a4a27855990d55957d"
+    },
+    "web/public/assets/vector-2.3a/spruce-atlas.png": {
+      "bytes": 442376,
+      "sha256": "d4ae32c3536d6015de3a9957435d7a0c1336b631c0c6c188e0dd3180aae813d2"
+    },
+    "web/public/assets/vector-2.3a/strata-cell.jpg": {
+      "bytes": 914992,
+      "sha256": "3255f1a5495fa6fd812ea29f7daf7b336c5ca817a9cb902b793397cb5509aa9c"
+    },
+    "web/public/assets/vector-2.3a/trap-a.glb": {
+      "bytes": 24536,
+      "sha256": "87be805b5534c6634a82b6a752ed4cfe7a089e86eb94cdbb5a78ec9304950410"
+    },
+    "web/public/assets/vector-2.3a/well-a.glb": {
+      "bytes": 229352,
+      "sha256": "ad814ac2c7f20894ce7a21f632c21771f3170cb79846555b6d3ecf903cdf595b"
+    },
+    "web/public/assets/vector-2.3a/windpack.jpg": {
+      "bytes": 437631,
+      "sha256": "71b8a65af17aa72a09738449ed2b837bcd2f1b5cdf3b174c81027c4586f2f7c2"
+    }
+  },
+  "coordinates": {
+    "glb": "metres, right handed Y up, local +X axis; origin joint centre plane, identity; rotate once. No placement data in GLB.",
+    "blender": "X horizontal, Z up, Y lateral. Three XYZ from Blender X,Z,-Y.",
+    "branch-a": {
+      "boreM": 0.2,
+      "outerM": 0.22,
+      "siteDisplayODM": 0.49104,
+      "sagXM": 4,
+      "sagDevelopedM": 4.123105625617661,
+      "datum": "invert versus centreline unresolved; no offset"
+    },
+    "operationalTopology": "Two-well synthetic only. Four-well preview static."
+  },
+  "materialGuide": {
+    "units": "sRGB hex endpoints and roughness. Shading only, no occupancy or volume encoded.",
+    "outerHDPE": {
+      "roughness": 0.38,
+      "metallic": 0
+    },
+    "cut": {
+      "roughness": 0.51,
+      "metallic": 0
+    },
+    "innerHDPE": [
+      "141e29",
+      "2a3640",
+      0.49
+    ],
+    "ice": [
+      "376791",
+      "c8e3ef",
+      0.34
+    ],
+    "frost": [
+      "79b5d4",
+      "f2f9ff",
+      0.65
+    ],
+    "water": [
+      "025279",
+      "05769b",
+      0.16
+    ],
+    "waterline": [
+      "3098b7",
+      "69cbde",
+      0.12
+    ],
+    "wetFilm": [
+      "101e2b",
+      "294455",
+      0.14
+    ]
+  },
+  "plateScalesOnly": {
+    "wallC": [
+      -24,
+      8,
+      [
+        "4164ca",
+        "34afe6",
+        "66dac4",
+        "e5edbb",
+        "ff995b"
+      ]
+    ],
+    "pressurePa": [
+      -304,
+      -288,
+      [
+        "58428f",
+        "8461b9",
+        "b988ce",
+        "e9abbe",
+        "ffdd93"
+      ]
+    ]
+  },
+  "controls": {
+    "count": 24,
+    "lengthScale": 1,
+    "opacity": 1,
+    "hz": 24,
+    "three": "r180",
+    "neutralMaterial": "opaque; single pass; vertex colour",
+    "gpuTexturesAdded": 0
+  },
+  "budgetsGrossBeforeReplacementSavings": {
+    "overview": {
+      "calls": 0,
+      "triangles": 0,
+      "bytes": 0,
+      "textures": 0
+    },
+    "siteCut": {
+      "calls": 4,
+      "triangles": 16272,
+      "bytes": 351406,
+      "textures": 0
+    },
+    "detailWithTwoSeats": {
+      "calls": 7,
+      "triangles": 25200,
+      "bytes": 514414,
+      "textures": 0
+    },
+    "note": "Planning targets for specified allocations. Not net measured changes, runtime FPS, or driver memory."
+  },
+  "offlineChecks": {
+    "three": "180",
+    "faces": 487424,
+    "reports": [
+      {
+        "count": 24,
+        "size": 11232,
+        "triangles": 336
+      },
+      {
+        "count": 40,
+        "size": 18720,
+        "triangles": 560
+      },
+      {
+        "count": 72,
+        "size": 33696,
+        "triangles": 1008
+      }
+    ],
+    "shells": [
+      {
+        "steps": 24,
+        "keep": 234,
+        "triangles": 12096,
+        "vertices": 6634,
+        "bytes": 238426
+      },
+      {
+        "steps": 32,
+        "keep": 234,
+        "triangles": 15968,
+        "vertices": 8602,
+        "bytes": 310858
+      },
+      {
+        "steps": 48,
+        "keep": 360,
+        "triangles": 23232,
+        "vertices": 12054,
+        "bytes": 440742
+      }
+    ],
+    "stations": 1694,
+    "maxOpenAreaResidualM2": 2.8151737808956856e-08
+  },
+  "limitations": [
+    "Unresolved invert datum",
+    "Severe 180 min over capacity: exclude invalid shape",
+    "Full 3D inventory verification outstanding",
+    "No physical sensor locations",
+    "No integrated collision validation",
+    "No guaranteed diagnostic observability",
+    "Four-well topology unapproved",
+    "No integrated hardware performance measurement"
+  ]
+}

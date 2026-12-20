@@ -1,0 +1,603 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WinterGuard v2 valid submissions; select the endpoint definition. Row errors can be reported individually.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "row": {
+      "type": "object",
+      "required": [
+        "sensor",
+        "event",
+        "observed_at",
+        "value",
+        "unit",
+        "basis",
+        "quality"
+      ],
+      "properties": {
+        "sensor": {
+          "$ref": "#/$defs/id"
+        },
+        "event": {
+          "$ref": "#/$defs/id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/time"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_/%-]{1,24}$"
+        },
+        "basis": {
+          "$ref": "#/$defs/id"
+        },
+        "quality": {
+          "enum": [
+            "GOOD",
+            "MISSING",
+            "OFFLINE",
+            "SUSPECT"
+          ]
+        },
+        "replaces": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "labels": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "source",
+            "sensor",
+            "complete",
+            "events"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/id"
+            },
+            "sensor": {
+              "$ref": "#/$defs/id"
+            },
+            "complete": {
+              "const": true
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "properties": {
+                  "start": {
+                    "$ref": "#/$defs/time"
+                  },
+                  "end": {
+                    "$ref": "#/$defs/time"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 32
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "measurements": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "row"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "row": {
+          "$ref": "#/$defs/row"
+        }
+      },
+      "additionalProperties": false
+    },
+    "batches": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "rows"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          },
+          "minItems": 1,
+          "maxItems": 48
+        }
+      },
+      "additionalProperties": false
+    },
+    "imports": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "dataset",
+        "rows"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "dataset": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "not": {
+            "const": "live"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          },
+          "minItems": 1,
+          "maxItems": 48
+        }
+      },
+      "additionalProperties": false
+    },
+    "sweep": {
+      "type": "object",
+      "required": [
+        "operation_id"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "forecast": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "asset",
+        "parameter_version",
+        "dt_s",
+        "steps",
+        "scenario",
+        "weather_id"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "parameter_version": {
+          "$ref": "#/$defs/id"
+        },
+        "dt_s": {
+          "enum": [
+            30,
+            60,
+            120
+          ]
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+        },
+        "scenario": {
+          "enum": [
+            "baseline",
+            "cold",
+            "thaw",
+            "sensor_loss",
+            "S0",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ]
+        },
+        "weather_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "asset": {
+                "const": "regression-network"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "steps": {
+                "maximum": 10
+              },
+              "parameter_version": {
+                "const": "phase2-ENG01-05"
+              },
+              "scenario": {
+                "enum": [
+                  "S0",
+                  "S1",
+                  "S2",
+                  "S3",
+                  "S4",
+                  "S5"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "scenario": {
+                "enum": [
+                  "baseline",
+                  "cold",
+                  "thaw",
+                  "sensor_loss"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "fit": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "asset",
+        "dataset",
+        "version",
+        "regime_ref"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "dataset": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "not": {
+            "const": "live"
+          }
+        },
+        "version": {
+          "$ref": "#/$defs/id"
+        },
+        "regime_ref": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "validate": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "asset",
+        "dataset",
+        "fit_id",
+        "regime_ref"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "dataset": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "not": {
+            "const": "live"
+          }
+        },
+        "fit_id": {
+          "$ref": "#/$defs/hash"
+        },
+        "regime_ref": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "backtest": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "asset",
+        "dataset",
+        "parameter_version",
+        "dt_s",
+        "labels"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "dataset": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "not": {
+            "const": "live"
+          }
+        },
+        "parameter_version": {
+          "$ref": "#/$defs/id"
+        },
+        "dt_s": {
+          "enum": [
+            30,
+            60,
+            120
+          ]
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ack": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "escalate": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "reason_ref"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason_ref": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "inspect": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "reference",
+        "safe",
+        "evidence"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reference": {
+          "$ref": "#/$defs/id"
+        },
+        "safe": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hash"
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "safe": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "propose": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "resolution"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resolution": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "confirm": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "decision",
+        "safe"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "decision": {
+          "const": "HUMAN_CONFIRM_CLOSURE"
+        },
+        "safe": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "reassign": {
+      "type": "object",
+      "required": [
+        "operation_id",
+        "expected_version",
+        "owner",
+        "reason_ref"
+      ],
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "owner": {
+          "$ref": "#/$defs/id"
+        },
+        "reason_ref": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/measurements"
+    },
+    {
+      "$ref": "#/$defs/batches"
+    },
+    {
+      "$ref": "#/$defs/imports"
+    },
+    {
+      "$ref": "#/$defs/sweep"
+    },
+    {
+      "$ref": "#/$defs/forecast"
+    },
+    {
+      "$ref": "#/$defs/fit"
+    },
+    {
+      "$ref": "#/$defs/validate"
+    },
+    {
+      "$ref": "#/$defs/backtest"
+    },
+    {
+      "$ref": "#/$defs/ack"
+    },
+    {
+      "$ref": "#/$defs/escalate"
+    },
+    {
+      "$ref": "#/$defs/inspect"
+    },
+    {
+      "$ref": "#/$defs/propose"
+    },
+    {
+      "$ref": "#/$defs/confirm"
+    },
+    {
+      "$ref": "#/$defs/reassign"
+    }
+  ]
+}

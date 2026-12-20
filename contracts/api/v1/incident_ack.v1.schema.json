@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "winterguard/api/v1/incident_ack.v1.schema.json",
+  "x-api-version": "v1",
+  "title": "Incident acknowledgement v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation_id",
+    "expected_version"
+  ],
+  "properties": {
+    "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "expected_version": {
+      "type": "integer",
+      "maximum": 9223372036854775807,
+      "minimum": -9223372036854775807
+    }
+  }
+}

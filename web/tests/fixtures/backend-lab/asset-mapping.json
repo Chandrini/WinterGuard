@@ -1,0 +1,83 @@
+{
+  "scope": "synthetic-regression-v1",
+  "frontend_reference": "2.3C, not confirmation of 2.3D",
+  "mappings": [
+    {
+      "backendId": "well-a",
+      "kind": "well",
+      "sector": "A",
+      "frontendId": "well-a",
+      "status": "EXACT_ID"
+    },
+    {
+      "backendId": "well-b",
+      "kind": "well",
+      "sector": "B",
+      "frontendId": "well-b",
+      "status": "EXACT_ID"
+    },
+    {
+      "backendId": "join",
+      "kind": "junction",
+      "sector": "A",
+      "frontendId": "join",
+      "status": "EXACT_ID"
+    },
+    {
+      "backendId": "blower",
+      "kind": "blower",
+      "sector": "A",
+      "frontendId": "blower",
+      "status": "EXACT_ID"
+    },
+    {
+      "backendId": "collection",
+      "kind": "liquid_outlet",
+      "sector": "A",
+      "frontendId": null,
+      "status": "NO_RENDERED_ASSET"
+    },
+    {
+      "backendId": "trap-a",
+      "kind": "trap",
+      "sector": "A",
+      "frontendId": "trap-a",
+      "status": "EXACT_ID"
+    },
+    {
+      "backendId": "branch-a",
+      "kind": "lateral",
+      "sector": "A",
+      "frontendId": "branch-a",
+      "status": "EXACT_ID"
+    },
+    {
+      "backendId": "branch-b",
+      "kind": "lateral",
+      "sector": "B",
+      "frontendId": "branch-b",
+      "status": "EXACT_ID"
+    },
+    {
+      "backendId": "header",
+      "kind": "header",
+      "sector": "A",
+      "frontendId": "header",
+      "status": "EXACT_ID"
+    }
+  ],
+  "unmapped_teaching_ids": [
+    "lt-01",
+    "ls-01",
+    "lp-01",
+    "ld-01",
+    "ls-02",
+    "lr-01"
+  ],
+  "not_asset_ids": [
+    "network",
+    "trap-a-in",
+    "trap-a-out"
+  ],
+  "limitation": "No site crosswalk. Do not bind collection to the sump or a liquid line."
+}

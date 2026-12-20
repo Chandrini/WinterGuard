@@ -1,0 +1,328 @@
+{
+ "interventions": {
+  "run": "e4f0a242a1e941589c3beb93d4ab64a7",
+  "provenance": "SIMULATED",
+  "advisory_status": "REVIEW_ONLY",
+  "human_approval_required": true,
+  "approval": "NOT_GRANTED",
+  "heating": {
+   "status": "BOUNDS_UNAVAILABLE",
+   "reason": "No complete verified equipment, thermal and safety envelope.",
+   "required_checks": [
+    "temperature",
+    "power",
+    "energy",
+    "safety"
+   ],
+   "authorized": false,
+   "asset": "branch-a",
+   "channels": [
+    "wall"
+   ]
+  },
+  "options": [
+   {
+    "option": {
+     "action": "inspection",
+     "permitted": true,
+     "access_ref": "lab",
+     "resources_ref": "lab",
+     "impact": "review",
+     "removal_kg": null
+    },
+    "changed_inputs": null,
+    "comparison": null,
+    "effect": "UNAVAILABLE",
+    "priority": "EVIDENCE_FIRST",
+    "ice_reduction_proxy_kg": null,
+    "reason": "Resource references require operator confirmation; no proof of benefit."
+   },
+   {
+    "option": {
+     "action": "condensate_removal",
+     "permitted": true,
+     "access_ref": "lab",
+     "resources_ref": "lab",
+     "impact": "review",
+     "removal_kg": 1.0
+    },
+    "changed_inputs": null,
+    "comparison": null,
+    "effect": "UNAVAILABLE",
+    "priority": "WITHHELD",
+    "ice_reduction_proxy_kg": null,
+    "reason": "Resource references require operator confirmation; no proof of benefit."
+   },
+   {
+    "option": {
+     "action": "maintenance",
+     "permitted": false,
+     "access_ref": null,
+     "resources_ref": null,
+     "impact": null,
+     "removal_kg": null
+    },
+    "changed_inputs": null,
+    "comparison": null,
+    "effect": "UNAVAILABLE",
+    "priority": "WITHHELD",
+    "ice_reduction_proxy_kg": null,
+    "reason": "Resource references require operator confirmation; no proof of benefit."
+   }
+  ],
+  "limitations": [
+   "component only; no independent prediction of wall temperature, blockage or network flow",
+   "not a pump command or proof of safe access"
+  ],
+  "uncertainty": "Not a probability or validated forecast. Input uncertainties where documented.",
+  "invalidation_reasons": [],
+  "baseline": {
+   "wall_k": 253.0,
+   "end_temp_k": 273.15,
+   "liquid_kg": 0.10570778443113901,
+   "ice_kg": 0.894292215568861,
+   "initial_enthalpy_j": 337556.4000000001,
+   "end_enthalpy_j": 35306.40000000043,
+   "wall_heat_j": -302249.99999999965,
+   "removed_kg": 0.0,
+   "removed_enthalpy_j": 0.0,
+   "max_energy_residual_j": 5.093170329928398e-11,
+   "max_mass_residual_kg": 5.551115123125783e-17
+  },
+  "evaluated_at": "2026-12-20T06:24:11Z"
+ },
+ "compare": {
+  "snapshot": "9396ae5283c0051a3e071a9d34972ab4ae2e3eea6a50a3a0933218b79c80b5e1",
+  "before": "b4f7a5d94d6f4c7dbdd5fb3f14a4d9bc",
+  "after": "e4f0a242a1e941589c3beb93d4ab64a7",
+  "configuration_changes": {
+   "scenario": [
+    "baseline",
+    "cold"
+   ]
+  },
+  "baseline": {
+   "wall_k": 276.0,
+   "end_temp_k": 275.9065872706194,
+   "liquid_kg": 1.0,
+   "ice_kg": 0.0,
+   "initial_enthalpy_j": 337556.4000000001,
+   "end_enthalpy_j": 345533.5611402717,
+   "wall_heat_j": 7977.161140271618,
+   "removed_kg": 0.0,
+   "removed_enthalpy_j": 0.0,
+   "max_energy_residual_j": 1.1095835361629725e-10,
+   "max_mass_residual_kg": 0.0
+  },
+  "trial": {
+   "wall_k": 253.0,
+   "end_temp_k": 273.15,
+   "liquid_kg": 0.10570778443113901,
+   "ice_kg": 0.894292215568861,
+   "initial_enthalpy_j": 337556.4000000001,
+   "end_enthalpy_j": 35306.40000000043,
+   "wall_heat_j": -302249.99999999965,
+   "removed_kg": 0.0,
+   "removed_enthalpy_j": 0.0,
+   "max_energy_residual_j": 5.093170329928398e-11,
+   "max_mass_residual_kg": 5.551115123125783e-17
+  },
+  "delta_ice_kg": 0.894292215568861,
+  "effect": "MORE_ICE",
+  "provenance": "SIMULATED",
+  "uncertainty": "Conditional on registered model and forcing; not an approval or safety claim."
+ },
+ "series": [
+  {
+   "time_s": 60,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.9308017964071862,
+    "ice_kg": 0.06919820359281381,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 3.2741809263825417e-11
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 274.3040129712201,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.6143530956469476e-10
+   }
+  },
+  {
+   "time_s": 120,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.8403077844311382,
+    "ice_kg": 0.15969221556886182,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 6.548361852765083e-11
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 274.5618139991052,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 3.064997144974768e-10
+   }
+  },
+  {
+   "time_s": 180,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.7498137724550904,
+    "ice_kg": 0.2501862275449096,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.0186340659856796e-10
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 274.7804275987548,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 3.064997144974768e-10
+   }
+  },
+  {
+   "time_s": 240,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.6593197604790424,
+    "ice_kg": 0.3406802395209576,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.3096723705530167e-10
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 274.9658105134151,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 3.064997144974768e-10
+   }
+  },
+  {
+   "time_s": 300,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.5688257485029946,
+    "ice_kg": 0.4311742514970054,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.3096723705530167e-10
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 275.1230140227257,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 3.064997144974768e-10
+   }
+  },
+  {
+   "time_s": 360,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.478331736526947,
+    "ice_kg": 0.521668263473053,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.3096723705530167e-10
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 275.2563215790605,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 4.2018655221909285e-10
+   }
+  },
+  {
+   "time_s": 420,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.3878377245508993,
+    "ice_kg": 0.6121622754491007,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.3096723705530167e-10
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 275.36936552225154,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 4.2018655221909285e-10
+   }
+  },
+  {
+   "time_s": 480,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.2973437125748515,
+    "ice_kg": 0.7026562874251485,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.3096723705530167e-10
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 275.46522605291864,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 5.366018740460277e-10
+   }
+  },
+  {
+   "time_s": 540,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.2068497005988037,
+    "ice_kg": 0.7931502994011963,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.3096723705530167e-10
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 275.5465151612103,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 7.8580342233181e-10
+   }
+  },
+  {
+   "time_s": 600,
+   "trial": {
+    "wall_k": 253.0,
+    "end_temp_k": 273.15,
+    "liquid_kg": 1.116355688622756,
+    "ice_kg": 0.8836443113772441,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 1.3096723705530167e-10
+   },
+   "baseline": {
+    "wall_k": 276.0,
+    "end_temp_k": 275.6154477978322,
+    "liquid_kg": 2.0,
+    "ice_kg": 0.0,
+    "max_mass_residual_kg": 0.0,
+    "max_energy_residual_j": 8.276401786133647e-10
+   }
+  }
+ ],
+ "series_run": "be70758457184755acada40bd38618a8"
+}

@@ -1,0 +1,6 @@
+{
+  "fallback": "demo-duty",
+  "shared": "notify_other_sectors",
+  "missing": "quality_incident",
+  "delivery": "offline_outbox"
+}

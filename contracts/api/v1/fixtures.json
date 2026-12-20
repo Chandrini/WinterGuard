@@ -1,0 +1,259 @@
+{
+  "x-api-version": "v1",
+  "server_clock_utc": "2026-12-18T12:30:00Z",
+  "note": "Synthetic fixtures only. Each case states the expected HTTP status and error code.",
+  "cases": {
+    "observation": {
+      "actor": "demo-thermal-A",
+      "valid": [
+        {
+          "payload": {
+            "version": 1,
+            "synthetic": true,
+            "run_id": "fixture-run",
+            "variant": "candidate",
+            "asset_id": "branch-a",
+            "step": 1,
+            "observed_at": "2026-12-18T12:01:00Z",
+            "wall_c": null,
+            "pressure_gauge_pa": -300,
+            "dry_flow_actual_m3h": 60,
+            "methane_dry_fraction": 0.45,
+            "pool_depth_m": 0.02,
+            "missing": [
+              "wall_c"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "invalid": [
+        {
+          "payload": {
+            "version": 1,
+            "synthetic": false,
+            "run_id": "fixture-run",
+            "variant": "candidate",
+            "asset_id": "branch-a",
+            "step": 1,
+            "observed_at": "2026-12-18T12:01:00Z",
+            "wall_c": null,
+            "pressure_gauge_pa": -300,
+            "dry_flow_actual_m3h": 60,
+            "methane_dry_fraction": 0.45,
+            "pool_depth_m": 0.02,
+            "missing": [
+              "wall_c"
+            ]
+          },
+          "status": 422,
+          "code": "INVALID_OBSERVATION"
+        },
+        {
+          "payload": {
+            "version": 1,
+            "synthetic": true,
+            "run_id": "fixture-run",
+            "variant": "candidate",
+            "asset_id": "branch-a",
+            "step": 1,
+            "observed_at": "2026-12-19T12:00:00Z",
+            "wall_c": null,
+            "pressure_gauge_pa": -300,
+            "dry_flow_actual_m3h": 60,
+            "methane_dry_fraction": 0.45,
+            "pool_depth_m": 0.02,
+            "missing": [
+              "wall_c"
+            ]
+          },
+          "status": 422,
+          "code": "FUTURE_TIMESTAMP"
+        },
+        {
+          "payload": {
+            "version": 1,
+            "synthetic": true,
+            "run_id": "fixture-run",
+            "variant": "candidate",
+            "asset_id": "branch-a",
+            "step": 1,
+            "observed_at": "2026-12-18T12:01:00Z",
+            "wall_c": null,
+            "pressure_gauge_pa": -300,
+            "dry_flow_actual_m3h": 60,
+            "methane_dry_fraction": 0.45,
+            "pool_depth_m": 0.02,
+            "missing": []
+          },
+          "status": 422,
+          "code": "INVALID_OBSERVATION"
+        },
+        {
+          "payload": {
+            "version": 1,
+            "synthetic": true,
+            "run_id": "fixture-run",
+            "variant": "candidate",
+            "asset_id": "no-such-asset",
+            "step": 1,
+            "observed_at": "2026-12-18T12:01:00Z",
+            "wall_c": null,
+            "pressure_gauge_pa": -300,
+            "dry_flow_actual_m3h": 60,
+            "methane_dry_fraction": 0.45,
+            "pool_depth_m": 0.02,
+            "missing": [
+              "wall_c"
+            ]
+          },
+          "status": 422,
+          "code": "UNREGISTERED_ASSET"
+        }
+      ]
+    },
+    "weather": {
+      "actor": "demo-duty",
+      "valid": [
+        {
+          "payload": {
+            "event_id": "fixture-storm",
+            "action": "declare",
+            "at": "2026-12-18T12:00:00Z"
+          },
+          "status": 201
+        }
+      ],
+      "invalid": [
+        {
+          "payload": {
+            "event_id": "x",
+            "action": "declare"
+          },
+          "status": 422,
+          "code": "INVALID_WEATHER"
+        },
+        {
+          "payload": {
+            "event_id": "x",
+            "action": "explode",
+            "at": "2026-12-18T12:00:00Z"
+          },
+          "status": 422,
+          "code": "INVALID_WEATHER"
+        }
+      ]
+    },
+    "simulation": {
+      "actor": "demo-duty",
+      "requires_weather": true,
+      "valid": [
+        {
+          "payload": {
+            "idempotency_key": "fixture-sim",
+            "target": "hansville",
+            "scenario_id": "scenario_0_normal_winter_baseline"
+          },
+          "status": 201
+        }
+      ],
+      "invalid": [
+        {
+          "payload": {
+            "idempotency_key": "bad",
+            "steps": 99,
+            "target": "synthetic_regression"
+          },
+          "status": 422,
+          "code": "INVALID_PARAMETERS"
+        },
+        {
+          "payload": {
+            "idempotency_key": "bad2",
+            "scenario_id": "nope"
+          },
+          "status": 422,
+          "code": "UNKNOWN_SCENARIO"
+        },
+        {
+          "payload": {
+            "idempotency_key": "bad3",
+            "forecast_twin": false
+          },
+          "status": 403,
+          "code": "TWIN_GATE"
+        }
+      ]
+    },
+    "incident_ack": {
+      "actor": "demo-thermal-A",
+      "valid": [
+        {
+          "payload": {
+            "operation_id": "fixture-ack",
+            "expected_version": 1
+          },
+          "status": 200
+        }
+      ],
+      "invalid": [
+        {
+          "payload": {
+            "operation_id": "fixture-ack2",
+            "expected_version": 7
+          },
+          "status": 409,
+          "code": "STALE_VERSION"
+        },
+        {
+          "payload": {
+            "operation_id": "fixture-ack3",
+            "expected_version": 1,
+            "extra": true
+          },
+          "status": 422,
+          "code": "INVALID_PAYLOAD"
+        }
+      ]
+    },
+    "incident_reassign": {
+      "actor": "demo-duty",
+      "valid": [
+        {
+          "payload": {
+            "operation_id": "fixture-reassign",
+            "expected_version": 1,
+            "new_owner": "demo-duty",
+            "reason": "shift change",
+            "at": "2026-12-18T12:10:00Z"
+          },
+          "status": 200
+        }
+      ],
+      "invalid": [
+        {
+          "payload": {
+            "operation_id": "fixture-reassign2",
+            "expected_version": 1,
+            "new_owner": "demo-gas-B",
+            "reason": "x",
+            "at": "2026-12-18T12:10:00Z"
+          },
+          "status": 422,
+          "code": "INELIGIBLE_ASSIGNEE"
+        },
+        {
+          "payload": {
+            "operation_id": "fixture-reassign3",
+            "expected_version": 1,
+            "new_owner": "demo-duty",
+            "reason": "",
+            "at": "2026-12-18T12:10:00Z"
+          },
+          "status": 422,
+          "code": "INVALID_PAYLOAD"
+        }
+      ]
+    }
+  }
+}

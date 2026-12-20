@@ -1,0 +1,6 @@
+{
+  "trigger": "explicit_declaration_only",
+  "authority": "supervision",
+  "auto_threshold": null,
+  "forecast_enabled": false
+}

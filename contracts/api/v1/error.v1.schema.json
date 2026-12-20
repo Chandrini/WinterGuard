@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "winterguard/api/v1/error.v1.schema.json",
+  "x-api-version": "v1",
+  "title": "Structured error body v1",
+  "type": "object",
+  "required": [
+    "error",
+    "code"
+  ],
+  "properties": {
+    "error": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z_]+$"
+    }
+  }
+}

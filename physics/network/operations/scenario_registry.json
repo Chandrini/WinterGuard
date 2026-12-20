@@ -1,0 +1,11 @@
+{
+  "ordinary": {
+    "requires_extreme": false,
+    "synthetic": true
+  },
+  "winter_pump_loss": {
+    "requires_extreme": true,
+    "synthetic": true,
+    "description": "Cold pump outage and observed loss of suction. Cause of restriction unconfirmed."
+  }
+}

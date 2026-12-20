@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "winterguard/api/v1/responses.v1.schema.json",
+  "x-api-version": "v1",
+  "title": "WinterGuard v1 HTTP response bodies; select route and status per API.md",
+  "$defs": {
+    "facility": {
+      "type": "object",
+      "required": [
+        "facility_id",
+        "dataset_scope",
+        "is_synthetic",
+        "connectivity_known",
+        "active_assets_count",
+        "decommissioned_assets",
+        "monitoring_points_count",
+        "capabilities",
+        "unavailable_topology"
+      ],
+      "properties": {
+        "facility_id": {
+          "type": "string"
+        },
+        "dataset_scope": {
+          "type": "string"
+        },
+        "is_synthetic": {
+          "type": "boolean"
+        },
+        "connectivity_known": {
+          "type": "boolean"
+        },
+        "active_assets_count": {
+          "type": "integer"
+        },
+        "decommissioned_assets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "monitoring_points_count": {
+          "type": "integer"
+        },
+        "capabilities": {
+          "type": "object",
+          "required": [
+            "AVAILABLE",
+            "CONDITIONALLY_COMPUTABLE",
+            "UNAVAILABLE"
+          ],
+          "properties": {
+            "AVAILABLE": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "CONDITIONALLY_COMPUTABLE": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "UNAVAILABLE": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "unavailable_topology": {
+          "type": "object",
+          "required": [
+            "status",
+            "subject",
+            "reason",
+            "missing_fields",
+            "required_documents"
+          ],
+          "properties": {
+            "status": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "missing_fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "required_documents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ingest": {
+      "type": "object",
+      "required": [
+        "status",
+        "opened_incidents"
+      ],
+      "properties": {
+        "status": {
+          "const": "INGESTED"
+        },
+        "opened_incidents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "duplicate": {
+      "type": "object",
+      "required": [
+        "status",
+        "dedup_key"
+      ],
+      "properties": {
+        "status": {
+          "const": "DUPLICATE_NOOP"
+        },
+        "dedup_key": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "declare": {
+      "type": "object",
+      "required": [
+        "status",
+        "active_event_id"
+      ],
+      "properties": {
+        "status": {
+          "const": "DECLARED"
+        },
+        "active_event_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "already": {
+      "type": "object",
+      "required": [
+        "status",
+        "event_id"
+      ],
+      "properties": {
+        "status": {
+          "const": "ALREADY_DECLARED"
+        },
+        "event_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "clear": {
+      "type": "object",
+      "required": [
+        "status",
+        "active_event_id"
+      ],
+      "properties": {
+        "status": {
+          "const": "CLEARED"
+        },
+        "active_event_id": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": false
+    },
+    "revoke": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "const": "REVOKED"
+        }
+      },
+      "additionalProperties": false
+    },
+    "incident": {
+      "type": "object",
+      "required": [
+        "incident_id",
+        "asset_id",
+        "sensor_id",
+        "department",
+        "lead_sector",
+        "sectors",
+        "owner",
+        "state",
+        "version",
+        "opened_at",
+        "run_id",
+        "variant",
+        "reason",
+        "synthetic_fixture",
+        "inspection_ref",
+        "review_snapshot"
+      ],
+      "properties": {
+        "incident_id": {
+          "type": "string"
+        },
+        "asset_id": {
+          "type": "string"
+        },
+        "sensor_id": {
+          "type": "string"
+        },
+        "department": {
+          "type": "string"
+        },
+        "lead_sector": {
+          "type": "string"
+        },
+        "sectors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "owner": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "OPEN",
+            "ACKNOWLEDGED",
+            "READY_FOR_REVIEW"
+          ]
+        },
+        "version": {
+          "type": "integer"
+        },
+        "opened_at": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "synthetic_fixture": {
+          "type": "boolean"
+        },
+        "inspection_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "review_snapshot": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "by",
+            "inspection_ref",
+            "at",
+            "evidence_at",
+            "freshness_window",
+            "predicates_self_attested"
+          ],
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "inspection_ref": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            },
+            "evidence_at": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "freshness_window": {
+              "type": "string"
+            },
+            "predicates_self_attested": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "simulation": {
+      "type": "object",
+      "required": [
+        "run_id",
+        "target",
+        "scenario_id",
+        "weather_event_id",
+        "result",
+        "risk_assessment",
+        "interventions"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "target": {
+          "enum": [
+            "hansville",
+            "synthetic_regression"
+          ]
+        },
+        "scenario_id": {
+          "type": "string"
+        },
+        "weather_event_id": {
+          "type": "string"
+        },
+        "result": {
+          "type": "object"
+        },
+        "risk_assessment": {
+          "type": "object"
+        },
+        "interventions": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "run_id",
+        "facility_id",
+        "scope",
+        "real_data",
+        "derived_diagnostics",
+        "generated_inputs",
+        "simulated_outputs",
+        "unavailable_capabilities",
+        "risk_assessment",
+        "interventions",
+        "limitations"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "facility_id": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "real_data": {
+          "type": "object"
+        },
+        "derived_diagnostics": {
+          "type": "object"
+        },
+        "generated_inputs": {
+          "type": [
+            "array",
+            "object"
+          ]
+        },
+        "simulated_outputs": {
+          "type": "object"
+        },
+        "unavailable_capabilities": {
+          "type": "array"
+        },
+        "risk_assessment": {
+          "type": "object"
+        },
+        "interventions": {
+          "type": "object"
+        },
+        "limitations": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "error",
+        "code"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z_]+$"
+        },
+        "status": {
+          "const": "UNAVAILABLE"
+        },
+        "current_version": {
+          "type": "integer"
+        },
+        "max_clock_skew_s": {
+          "type": "integer"
+        },
+        "dedup_key": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "window_s": {
+          "type": "integer"
+        },
+        "detail": {}
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/facility"
+    },
+    {
+      "$ref": "#/$defs/ingest"
+    },
+    {
+      "$ref": "#/$defs/duplicate"
+    },
+    {
+      "$ref": "#/$defs/declare"
+    },
+    {
+      "$ref": "#/$defs/already"
+    },
+    {
+      "$ref": "#/$defs/clear"
+    },
+    {
+      "$ref": "#/$defs/revoke"
+    },
+    {
+      "$ref": "#/$defs/incident"
+    },
+    {
+      "$ref": "#/$defs/simulation"
+    },
+    {
+      "$ref": "#/$defs/report"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}

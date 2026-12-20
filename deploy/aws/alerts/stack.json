@@ -1,0 +1,271 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "WinterGuard isolated case-1 synthetic alert rehearsal",
+  "Parameters": {
+    "DemoEmail": {
+      "Type": "String",
+      "NoEcho": true
+    },
+    "Site": {
+      "Type": "String",
+      "AllowedPattern": "https://[a-z0-9]+\\.cloudfront\\.net"
+    },
+    "ReplayKey": {
+      "Type": "String",
+      "NoEcho": true,
+      "AllowedPattern": "[a-f0-9]{64}"
+    }
+  },
+  "Resources": {
+    "Inbox": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {}
+    },
+    "Email": {
+      "Type": "AWS::SNS::Subscription",
+      "Properties": {
+        "Protocol": "email",
+        "Endpoint": {
+          "Ref": "DemoEmail"
+        },
+        "TopicArn": {
+          "Ref": "Inbox"
+        }
+      }
+    },
+    "Logs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/winterguard-demo-alerts",
+        "RetentionInDays": 1
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "PublishReplayOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "sns:Publish",
+                  "Resource": {
+                    "Ref": "Inbox"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Logs",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Processor": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "winterguard-demo-alerts",
+        "Runtime": "python3.12",
+        "Timeout": 25,
+        "MemorySize": 128,
+        "Handler": "index.handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "DESTINATION": {
+              "Ref": "Inbox"
+            },
+            "SITE": {
+              "Ref": "Site"
+            },
+            "REPLAY_KEY": {
+              "Ref": "ReplayKey"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": {
+            "Fn::Join": [
+              "\n",
+              [
+                "import json, os, re",
+                "import boto3",
+                "import hmac, time, http.client",
+                "",
+                "def deliver(run, reading):",
+                "    body = json.dumps(dict(run=run, reading=reading), separators=(',', ':')).encode()",
+                "    stamp = str(int(time.time()))",
+                "    key = bytes.fromhex(os.environ['REPLAY_KEY'])",
+                "    mac = hmac.digest(key, stamp.encode() + b'.' + body, 'sha256').hex()",
+                "    conn = http.client.HTTPSConnection(os.environ['SITE'].removeprefix('https://'), timeout=8)",
+                "    try:",
+                "        conn.request('POST', '/api/v1/header-replay', body, {",
+                "            'Content-Type':'application/json', 'X-WG-Time':stamp, 'X-WG-Signature':mac})",
+                "        response = conn.getresponse()",
+                "        if response.status not in (200, 201):",
+                "            raise RuntimeError('EC2 status ' + str(response.status))",
+                "        result = json.loads(response.read(1024))",
+                "        expected = 'alarm' if reading['simulated_alarm'] else 'normal'",
+                "        if result.get('run') != run or result.get('status') not in ('duplicate', expected):",
+                "            raise RuntimeError('invalid EC2 acknowledgement')",
+                "        return result['status']",
+                "    finally:",
+                "        conn.close()",
+                "",
+                "",
+                "# Exact operator replay allow-list. No extrapolation or live measurements.",
+                "EXPECTED = json.loads('[{\"sensor\":\"header-pressure_gauge_pa\",\"asset\":\"header\",\"at\":\"2026-01-01T00:00:00Z\",\"field\":\"pressure_gauge_pa\",\"value\":-300,\"unit\":\"Pa gauge\",\"delta\":null,\"rate_per_s\":null,\"synthetic\":true,\"simulated_alarm\":false},{\"sensor\":\"header-pressure_gauge_pa\",\"asset\":\"header\",\"at\":\"2026-01-01T00:01:00Z\",\"field\":\"pressure_gauge_pa\",\"value\":-180,\"unit\":\"Pa gauge\",\"delta\":120,\"rate_per_s\":2,\"synthetic\":true,\"simulated_alarm\":true}]')",
+                "def handler(event, context):",
+                "    if not isinstance(event, dict) or set(event) != {'reading', 'run', 'sourceTopic'}:",
+                "        return 'rejected'",
+                "    run = event['run']",
+                "    if not isinstance(run, str) or not re.fullmatch('[a-f0-9]{24}', run):",
+                "        return 'rejected'",
+                "    if event['sourceTopic'] != 'winterguard/demo/header/pressure':",
+                "        return 'rejected'",
+                "    reading = event['reading']",
+                "    if not isinstance(reading, dict) or any(",
+                "            type(reading.get(k)) is not bool for k in ('synthetic', 'simulated_alarm')):",
+                "        return 'rejected'",
+                "    if reading not in EXPECTED:",
+                "        print(run, 'REJECTED')",
+                "        return 'rejected'",
+                "    try:",
+                "        status = deliver(run, reading)",
+                "    except Exception:",
+                "        print(run, 'EC2_FAILED')",
+                "        if not reading['simulated_alarm']:",
+                "            raise",
+                "        status = 'unavailable'",
+                "    if status == 'duplicate':",
+                "        print(run, 'DUPLICATE')",
+                "        return status",
+                "    if not reading['simulated_alarm']:",
+                "        print(run, 'NORMAL')",
+                "        return 'normal'",
+                "    if status == 'alarm':",
+                "        print(run, 'EC2_ACCEPTED')",
+                "    delta = reading['value'] - EXPECTED[0]['value']",
+                "    message = (",
+                "        'SYNTHETIC REPLAY | case-1 | OPEN\\n'",
+                "        f\"Header pressure {EXPECTED[0]['value']} to {reading['value']} Pa gauge \"",
+                "        f\"({delta:+} Pa in 60 s). Replay time {reading['at']}.\\n\"",
+                "        'Lead demo-gas-A. Affected sectors A and B.\\n'",
+                "        'Review Active incidents > Header pressure change in WinterGuard. '",
+                "        'This is a simulated alarm. No field action or automatic closure.\\n'",
+                "        f'Demo run {run}\\n'",
+                "        f\"Backend receipt: {status}. Dashboard: {os.environ['SITE']}\"",
+                "    )",
+                "    response = boto3.client('sns').publish(",
+                "        TopicArn=os.environ['DESTINATION'],",
+                "        Subject='[WinterGuard SIMULATION] Header pressure change | case-1',",
+                "        Message=message)",
+                "    print(run, 'SNS_ACCEPTED', response['MessageId'])",
+                "    if status == 'unavailable':",
+                "        raise RuntimeError('SNS accepted, EC2 unconfirmed')",
+                "    return 'published'"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "Retry": {
+      "Type": "AWS::Lambda::EventInvokeConfig",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Processor"
+        },
+        "Qualifier": "$LATEST",
+        "MaximumRetryAttempts": 0,
+        "MaximumEventAgeInSeconds": 60
+      }
+    },
+    "Invoke": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "Processor"
+        },
+        "Principal": "iot.amazonaws.com",
+        "SourceAccount": {
+          "Ref": "AWS::AccountId"
+        },
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:iot:${AWS::Region}:${AWS::AccountId}:rule/winterguard_demo_header"
+        }
+      }
+    },
+    "Header": {
+      "Type": "AWS::IoT::TopicRule",
+      "Properties": {
+        "RuleName": "winterguard_demo_header",
+        "TopicRulePayload": {
+          "AwsIotSqlVersion": "2016-03-23",
+          "Sql": "SELECT reading, run, topic() AS sourceTopic FROM 'winterguard/demo/header/pressure'",
+          "RuleDisabled": false,
+          "Actions": [
+            {
+              "Lambda": {
+                "FunctionArn": {
+                  "Fn::GetAtt": [
+                    "Processor",
+                    "Arn"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "DependsOn": [
+        "Invoke",
+        "Retry"
+      ]
+    }
+  },
+  "Outputs": {
+    "Topic": {
+      "Value": {
+        "Ref": "Inbox"
+      }
+    },
+    "ConnectedSite": {
+      "Value": {
+        "Ref": "Site"
+      }
+    }
+  }
+}
