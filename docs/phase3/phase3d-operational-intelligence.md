@@ -1,0 +1,17 @@
+# 3D | advisory operations
+
+**COMPLETE** locally. Normal monitoring does not launch the twin. Route the measured variable through the registered asset, its explicit operational sector, that sector's configured department and the current roster. No payload grants a role. Missing owner routes to the facility-member duty fallback; missing fallback refuses an unauditable route. Each active case has one assigned owner. Simultaneous cross-sector ownership is not modeled. `connectivity_review` is a duty-only list of potentially related assets, not a pressure propagation forecast.
+
+* A live write evaluates affected assets and retains excursions even when a good sample in the same batch supersedes one. A host-triggered `sweep` detects passage of time, stale channels and communication gaps without launching simulations. A query is read-only. Repeated observations do not open another active case for the same asset. Current assessments may recover before a case is resolved.
+* `assess` exposes observation IDs, values, validation flags, limits policy IDs, derived inputs/methods, reasons for missing evidence, possible causes, confidence limitations, consequence and inspection needs. It does not use hidden physical states. `WATCH` is a configured excursion, not an ice diagnosis. `UNCERTAIN` requires review; `NOMINAL` describes only evaluated local rules. Unbounded instruments are listed separately.
+* The local store retains an alert outbox and chain-bound action digests. Reassignment by duty returns to OPEN and invalidates prior inspection. The new owner must re-acknowledge. Inspection uses evidence references; at most 16 observation IDs and an opaque external inspection reference, not a file upload. New measurements invalidate a pending inspection or proposal. An expired hold, unresolved conflict, wrong version or an unsafe action cannot authorize confirmation.
+
+### Lifecycle and authority
+
+`OPEN → ACKNOWLEDGED → INSPECTED → READY_FOR_REVIEW` requires the current authorized human and new operation ID plus expected version at each step. Recovery is recalculated from the server's evidence, not a caller's flags. The **separate** v2 `confirm` operation records a human's decision only after a fresh recheck. It requires a human owner, explicit `HUMAN_CONFIRM_CLOSURE`, safe access, and unchanged review evidence. `escalate` removes the proposal, returns to OPEN and notifies duty. v1 remains unchanged at READY_FOR_REVIEW. LAB confirmations are software exercises, not field sign-offs. The local issuer cannot independently verify a real human.
+
+### Extreme weather
+
+A current duty supervisor must declare an active episode through v1. Duty explicitly requests a specific v2 trial. Use the same event ID and the registered parameter-set version. A cleared event cannot start new trials. Identical retries can return a historical receipt, not a fresh result. The local reference integration supports a closed-pool baseline, cold-wall and thaw sensitivities and wall sensor loss. Missing inputs return UNAVAILABLE. A separate LAB target runs the unmodified S0–S5 engine. It never absorbs partial Hansville data. No forecast, warning or intervention creates equipment commands.
+
+See `docs/phase3/risk-and-intervention-framework.md`. Source: `backend/phase3/monitoring.py`, `backend/phase3/incidents.py`, `backend/phase3/forecast.py`; flows in `tests/test_phase3d_operations.py`, `tests/test_phase3_integration.py`. The demo stops at READY_FOR_REVIEW, execution 25 of `docs/phase3/evidence/run.json`.

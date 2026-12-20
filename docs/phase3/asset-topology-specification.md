@@ -1,0 +1,14 @@
+# Asset and topology specification
+
+Create `Graph(facility, assets, links, datum)` from surveyed records or an explicitly designated lab. Asset IDs and link IDs share one namespace. `Asset` represents a well, horizontal collector or trench, junction, blower, trap, sump, valve, monitor, discharge, treatment, tank, liquid outlet or a documented category. Do not treat a map category as a count of pipes. Each record retains its status, provenance, source and routing sector where known. An equipment specification reference denotes a controlled external document, not a verified equipment curve. Capacity is cubic metres; unavailable values are null.
+
+`Link` types `lateral`, `header`, `main` connect gas nodes. Direction constrains reachability where declared. Directed `monitors` and `drain` associations do not transmit gas. Each segment may carry developed length, bore, roughness, insulation and burial in metres, material, profile and thermal references, sector and net rise per **developed** length. The latter differs from a station-by-station grade or horizontal slope. Null means unknown, not zero. No interpolation of missing pipe routes.
+
+## Checks
+
+* `INVALID`: duplicate or malformed identifiers; self links; known endpoints not in the registry or incompatible with the relationship; an active line to ineligible nodes; nonfinite elevations; nonpositive dimensions, negative roughness/cover/insulation, roughness at least the bore; impossible net rise, incompatible relative slope, invalid types or status. Require \(|z_2-z_1|\le L\) and \(sL\approx z_2-z_1\) when defined (numerical consistency check, not survey accuracy).
+* `INCOMPLETE`: missing references to be supplied, such as null endpoints, datum/elevations, materials, sector, profile, specs, required dimensions or flow boundaries, disconnection, missing source or lack of directed reachability to extraction. Gaps are not repaired by a matching name. Disconnected assets do not fabricate a solution.
+* `COMPLETE`: structural checks passed, not a certificate. A spanning-forest pass reports cycle-closing edges; loops are not inherently errors. `potentially_connected` conservatively uses weak connectivity of active gas links for a duty review list. This is not simulated propagation. Directed treatment chains, multiple sectors, invert surveys, valve characteristics, segmented thermal properties, liquid routing and uncertain elevations require engineering interpretation before extending the model.
+* No site-level prediction is enabled by `COMPLETE`. The injected `NetworkBridge` binding must support that exact graph, input basis and scope. The current regression binding is separately labelled. No verified real network execution adapter exists.
+
+See `backend/phase3/topology.py` `Graph.inspect`, `fixture_graph`, `hansville_graph` and `NetworkBridge`; `tests/test_phase3b_topology.py`. Inventory and capability report: `docs/phase3/phase3b-facility-digital-twin.md`.

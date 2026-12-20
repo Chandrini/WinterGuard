@@ -1,0 +1,905 @@
+{
+  "scope": "Actual in-process LAB responses. No real people, equipment or approvals.",
+  "examples": [
+    {
+      "route": "v2/lab/batches",
+      "method": "POST",
+      "request_schema": "batches",
+      "request": {
+        "operation_id": "alarm",
+        "rows": [
+          {
+            "event": "flow-1797595200",
+            "sensor": "flow",
+            "unit": "m3/s",
+            "basis": "dry_actual",
+            "value": 0.002,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "pressure-1797595200",
+            "sensor": "pressure",
+            "unit": "Pa",
+            "basis": "gauge_local",
+            "value": -400,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "wall-1797595200",
+            "sensor": "wall",
+            "unit": "K",
+            "basis": "pipe_wall",
+            "value": 276.0,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "level-1797595200",
+            "sensor": "level",
+            "unit": "m",
+            "basis": "condensate_invert",
+            "value": 0.05,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "methane-1797595200",
+            "sensor": "methane",
+            "unit": "fraction",
+            "basis": "dry_mole",
+            "value": 0.4,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "atmosphere-1797595200",
+            "sensor": "atmosphere",
+            "unit": "Pa",
+            "basis": "local_station",
+            "value": 100000.0,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "pool_temperature-1797595200",
+            "sensor": "pool_temperature",
+            "unit": "K",
+            "basis": "liquid",
+            "value": 274.0,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "liquid_mass-1797595200",
+            "sensor": "liquid_mass",
+            "unit": "kg",
+            "basis": "condensate",
+            "value": 2.0,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "ice_mass-1797595200",
+            "sensor": "ice_mass",
+            "unit": "kg",
+            "basis": "retained_ice",
+            "value": 0.0,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "pressure_drop-1797595200",
+            "sensor": "pressure_drop",
+            "unit": "Pa",
+            "basis": "friction_drop",
+            "value": 4.0,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          }
+        ]
+      },
+      "response_schema": "receipt",
+      "status": 201,
+      "body": {
+        "job": "fd9651e974f9daceb082426df7ad393513925e35481df23eec98c10f2f145e78",
+        "stream": "live",
+        "results": [
+          {
+            "row": 1,
+            "status": "WATCH",
+            "flags": [
+              "UNUSUAL"
+            ],
+            "id": "6eea6b563213c913d51bf59b16174796dcfe6a14be709edf6d0600f50c504788"
+          },
+          {
+            "row": 2,
+            "status": "VALID",
+            "flags": [],
+            "id": "0ae096963f9e4fe75880b663eb716ce19141537611f7038bbd18920cf3df4e06"
+          },
+          {
+            "row": 3,
+            "status": "VALID",
+            "flags": [],
+            "id": "cdcaa4fcb67f5d951bc28e415c84468b6c06caaf0b14a258a7cf02b3b4ae0dfe"
+          },
+          {
+            "row": 4,
+            "status": "VALID",
+            "flags": [],
+            "id": "c85ded02c0d3a768e49e0e8349cc091f093eb2af2acef50c7925d6df0c7c823f"
+          },
+          {
+            "row": 5,
+            "status": "VALID",
+            "flags": [],
+            "id": "e938c93d75c558da8d20eca175ef3d29000bba1f24bc654dd15bead737f21459"
+          },
+          {
+            "row": 6,
+            "status": "VALID",
+            "flags": [],
+            "id": "5f1af42f7b697045f955ee84f260c316f84ccadc8ecc2331f40da0ed4edef6b2"
+          },
+          {
+            "row": 7,
+            "status": "VALID",
+            "flags": [],
+            "id": "bf697ca958c3ceb7b75d2e0139e1b3299871aa44d6dc4a5183c2948b7712f99b"
+          },
+          {
+            "row": 8,
+            "status": "VALID",
+            "flags": [],
+            "id": "437f3013048b13751ced4d99db22371aa60a3dbf2f504735ee2daa54ef25d093"
+          },
+          {
+            "row": 9,
+            "status": "VALID",
+            "flags": [],
+            "id": "d74ce6777fdc39dbd13c6dd02f41b60dd21f0f6e7b3b61a65a88b2ef3624f0c2"
+          },
+          {
+            "row": 10,
+            "status": "VALID",
+            "flags": [],
+            "id": "a17249063d2d77a178203fd4b8046fa04851244dd3f4fed284c408a0120fd361"
+          }
+        ],
+        "incidents": [
+          "case-a47f42986408a2bbe778909e"
+        ],
+        "accepted": 10
+      }
+    },
+    {
+      "route": "v2/lab/cases/case-a47f42986408a2bbe778909e/ack",
+      "method": "POST",
+      "request_schema": "ack",
+      "request": {
+        "operation_id": "ack",
+        "expected_version": 1
+      },
+      "response_schema": "case_action",
+      "status": 201,
+      "body": {
+        "incident": {
+          "incident_id": "case-a47f42986408a2bbe778909e",
+          "asset_id": "station",
+          "sensor_id": "flow",
+          "department": "gas",
+          "lead_sector": "A",
+          "sectors": [
+            "A"
+          ],
+          "owner": "demo-gas-A",
+          "state": "ACKNOWLEDGED",
+          "version": 2,
+          "opened_at": "2026-12-18T12:00:00Z",
+          "run_id": "lab",
+          "variant": "live",
+          "reason": "WATCH",
+          "synthetic_fixture": true,
+          "inspection_ref": null,
+          "review_snapshot": null
+        }
+      }
+    },
+    {
+      "route": "v2/lab/assessment/station",
+      "method": "GET",
+      "request_schema": null,
+      "request": null,
+      "response_schema": "assessment",
+      "status": 200,
+      "body": {
+        "asset": "station",
+        "sector": "A",
+        "at": "2026-12-18T12:00:00Z",
+        "facility": "lab",
+        "scope": "LAB",
+        "stream": "live",
+        "policy": "lab-only",
+        "health": {
+          "flow": "WATCH",
+          "pressure": "VALID",
+          "wall": "VALID",
+          "level": "VALID",
+          "methane": "VALID",
+          "atmosphere": "VALID",
+          "pool_temperature": "VALID",
+          "liquid_mass": "VALID",
+          "ice_mass": "VALID",
+          "pressure_drop": "VALID"
+        },
+        "observed": {
+          "pressure": {
+            "id": "0ae096963f9e4fe75880b663eb716ce19141537611f7038bbd18920cf3df4e06",
+            "value": -400.0,
+            "unit": "Pa",
+            "basis": "gauge_local",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:Pa:Pa",
+            "quality": "VALID",
+            "flags": []
+          },
+          "liquid_mass": {
+            "id": "437f3013048b13751ced4d99db22371aa60a3dbf2f504735ee2daa54ef25d093",
+            "value": 2.0,
+            "unit": "kg",
+            "basis": "condensate",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:kg:kg",
+            "quality": "VALID",
+            "flags": []
+          },
+          "atmosphere": {
+            "id": "5f1af42f7b697045f955ee84f260c316f84ccadc8ecc2331f40da0ed4edef6b2",
+            "value": 100000.0,
+            "unit": "Pa",
+            "basis": "local_station",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:Pa:Pa",
+            "quality": "VALID",
+            "flags": []
+          },
+          "flow": {
+            "id": "6eea6b563213c913d51bf59b16174796dcfe6a14be709edf6d0600f50c504788",
+            "value": 0.002,
+            "unit": "m3/s",
+            "basis": "dry_actual",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:m3/s:m3/s",
+            "quality": "WATCH",
+            "flags": [
+              "UNUSUAL"
+            ]
+          },
+          "pressure_drop": {
+            "id": "a17249063d2d77a178203fd4b8046fa04851244dd3f4fed284c408a0120fd361",
+            "value": 4.0,
+            "unit": "Pa",
+            "basis": "friction_drop",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:Pa:Pa",
+            "quality": "VALID",
+            "flags": []
+          },
+          "pool_temperature": {
+            "id": "bf697ca958c3ceb7b75d2e0139e1b3299871aa44d6dc4a5183c2948b7712f99b",
+            "value": 274.0,
+            "unit": "K",
+            "basis": "liquid",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:K:K",
+            "quality": "VALID",
+            "flags": []
+          },
+          "level": {
+            "id": "c85ded02c0d3a768e49e0e8349cc091f093eb2af2acef50c7925d6df0c7c823f",
+            "value": 0.05,
+            "unit": "m",
+            "basis": "condensate_invert",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:m:m",
+            "quality": "VALID",
+            "flags": []
+          },
+          "wall": {
+            "id": "cdcaa4fcb67f5d951bc28e415c84468b6c06caaf0b14a258a7cf02b3b4ae0dfe",
+            "value": 276.0,
+            "unit": "K",
+            "basis": "pipe_wall",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:K:K",
+            "quality": "VALID",
+            "flags": []
+          },
+          "ice_mass": {
+            "id": "d74ce6777fdc39dbd13c6dd02f41b60dd21f0f6e7b3b61a65a88b2ef3624f0c2",
+            "value": 0.0,
+            "unit": "kg",
+            "basis": "retained_ice",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:kg:kg",
+            "quality": "VALID",
+            "flags": []
+          },
+          "methane": {
+            "id": "e938c93d75c558da8d20eca175ef3d29000bba1f24bc654dd15bead737f21459",
+            "value": 0.4,
+            "unit": "fraction",
+            "basis": "dry_mole",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "provenance": "SIMULATED",
+            "source_provenance": "SIMULATED",
+            "policy_ref": "lab-only",
+            "method": "units-v1:fraction:fraction",
+            "quality": "VALID",
+            "flags": []
+          }
+        },
+        "derived": [
+          {
+            "kind": "methane_delivery",
+            "value": 0.0008,
+            "unit": "m3/s",
+            "method": "dry_actual_flow_x_dry_mole_fraction_ideal_gas",
+            "provenance": "SIMULATED",
+            "inputs": [
+              "6eea6b563213c913d51bf59b16174796dcfe6a14be709edf6d0600f50c504788",
+              "e938c93d75c558da8d20eca175ef3d29000bba1f24bc654dd15bead737f21459"
+            ]
+          },
+          {
+            "kind": "gas_absolute_pressure",
+            "value": 99600.0,
+            "unit": "Pa",
+            "method": "co_located_gauge_plus_station",
+            "provenance": "SIMULATED",
+            "inputs": [
+              "0ae096963f9e4fe75880b663eb716ce19141537611f7038bbd18920cf3df4e06",
+              "5f1af42f7b697045f955ee84f260c316f84ccadc8ecc2331f40da0ed4edef6b2"
+            ]
+          }
+        ],
+        "missing": [],
+        "inconsistencies": [],
+        "no_limits": [
+          "methane",
+          "atmosphere",
+          "pool_temperature",
+          "liquid_mass",
+          "ice_mass",
+          "pressure_drop"
+        ],
+        "triggers": [
+          "flow"
+        ],
+        "severity": "WATCH",
+        "confidence": "LIMITED",
+        "possible_causes": [
+          "condensate accumulation",
+          "frozen condensate",
+          "blower failure",
+          "pump failure",
+          "high liquid level",
+          "pipe deformation",
+          "obstruction",
+          "air intrusion",
+          "instrument failure"
+        ],
+        "impact": "extraction or observability may be impaired",
+        "inspection": "verify instrument, suction, liquid route and equipment locally per site procedure",
+        "limitations": [
+          "Local signals only; no confirmed cause or time-to-blockage.",
+          "Unmonitored or unbounded failure modes cannot be ruled out."
+        ]
+      }
+    },
+    {
+      "route": "v2/lab/history/station/live/0/1",
+      "method": "GET",
+      "request_schema": null,
+      "request": null,
+      "response_schema": "history",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "6eea6b563213c913d51bf59b16174796dcfe6a14be709edf6d0600f50c504788",
+            "facility": "lab",
+            "sector": "A",
+            "asset": "station",
+            "sensor": "flow",
+            "event": "flow-1797595200",
+            "stream": "live",
+            "kind": "flow",
+            "observed_at": "2026-12-18T12:00:00Z",
+            "ingested_at": "2026-12-18T12:00:00Z",
+            "raw": 0.002,
+            "raw_unit": "m3/s",
+            "reported_basis": "dry_actual",
+            "reported_quality": "GOOD",
+            "value": 0.002,
+            "unit": "m3/s",
+            "basis": "dry_actual",
+            "provider": "bench",
+            "source": "fixture",
+            "provenance": "SIMULATED",
+            "calibration": {
+              "reference": "LAB-only",
+              "valid_from": "2026-01-01T00:00:00Z",
+              "expires": "2027-01-01T00:00:00Z",
+              "uncertainty_si": null
+            },
+            "adapter": "REST",
+            "validation": {
+              "quality": "WATCH",
+              "flags": [
+                "UNUSUAL"
+              ],
+              "usable": true
+            },
+            "version": 1,
+            "replaces": null,
+            "method": "units-v1:m3/s:m3/s",
+            "payload_sha256": "9e6006a22816d9b9b95caf399e5c5ce40ec86d2abbc2a8183a7b63ef0ff0fe20",
+            "value_provenance": "SIMULATED",
+            "normalized_from": "6eea6b563213c913d51bf59b16174796dcfe6a14be709edf6d0600f50c504788",
+            "policy_ref": "lab-only"
+          }
+        ],
+        "next_offset": 1
+      }
+    },
+    {
+      "route": "v2/lab/measurements",
+      "method": "POST",
+      "request_schema": "measurements",
+      "request": {
+        "operation_id": "duplicate",
+        "row": {
+          "event": "flow-1797595200",
+          "sensor": "flow",
+          "unit": "m3/s",
+          "basis": "dry_actual",
+          "value": 0.002,
+          "quality": "GOOD",
+          "observed_at": "2026-12-18T12:00:00Z"
+        }
+      },
+      "response_schema": "receipt",
+      "status": 201,
+      "body": {
+        "job": "0b95e4ada576b0bc4f3fb6ad3a76b4eb346adf76fd6bce6804e6ffa46e7fa26a",
+        "stream": "live",
+        "results": [
+          {
+            "row": 1,
+            "status": "DUPLICATE",
+            "flags": [],
+            "id": "6eea6b563213c913d51bf59b16174796dcfe6a14be709edf6d0600f50c504788"
+          }
+        ],
+        "incidents": [],
+        "accepted": 0
+      }
+    },
+    {
+      "route": "v2/lab/imports",
+      "method": "POST",
+      "request_schema": "imports",
+      "request": {
+        "operation_id": "archive",
+        "dataset": "historic",
+        "rows": [
+          {
+            "event": "wall-1797595200",
+            "sensor": "wall",
+            "unit": "K",
+            "basis": "pipe_wall",
+            "value": -1,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          },
+          {
+            "event": "flow-1797595200",
+            "sensor": "flow",
+            "unit": "m3/s",
+            "basis": "dry_actual",
+            "value": 0.02,
+            "quality": "GOOD",
+            "observed_at": "2026-12-18T12:00:00Z"
+          }
+        ]
+      },
+      "response_schema": "receipt",
+      "status": 201,
+      "body": {
+        "job": "e3e083c66f9f4685a651400a913db56f63f33009ce7fbc5c8ba6cdc7c55d9488",
+        "stream": "historic",
+        "results": [
+          {
+            "row": 1,
+            "status": "QUARANTINED",
+            "flags": [
+              "IMPLAUSIBLE"
+            ],
+            "id": "d5698b83fd50df04c6ec008d24f767f549a53801a11e9f00034e6dba9d4e2d5d"
+          },
+          {
+            "row": 2,
+            "status": "VALID",
+            "flags": [],
+            "id": "7124cc4ea00ab4f949b784b708b2fa338cdc735c6f5dec9245dcd4042a9d6d7e"
+          }
+        ],
+        "incidents": [],
+        "accepted": 1
+      }
+    },
+    {
+      "route": "v2/lab/readiness",
+      "method": "GET",
+      "request_schema": null,
+      "request": null,
+      "response_schema": "error",
+      "status": 403,
+      "body": {
+        "error": "request not accepted",
+        "code": "DUTY_REQUIRED"
+      }
+    },
+    {
+      "route": "v2/lab/forecast",
+      "method": "POST",
+      "request_schema": "forecast",
+      "request": {
+        "operation_id": "trial-cold",
+        "weather_id": "exercise",
+        "parameter_version": "p1",
+        "asset": "station",
+        "scenario": "cold",
+        "dt_s": 60,
+        "steps": 4
+      },
+      "response_schema": "error",
+      "status": 403,
+      "body": {
+        "error": "request not accepted",
+        "code": "NO_EXTREME_WEATHER"
+      }
+    },
+    {
+      "route": "v2/lab/forecast",
+      "method": "POST",
+      "request_schema": "forecast",
+      "request": {
+        "operation_id": "trial-sensor_loss",
+        "weather_id": "exercise",
+        "parameter_version": "p1",
+        "asset": "station",
+        "scenario": "sensor_loss",
+        "dt_s": 60,
+        "steps": 4
+      },
+      "response_schema": "study_receipt",
+      "status": 201,
+      "body": {
+        "study": "d79d41f7673c54dd05b168b39ccf68c0296fd4e50c128258f8a3e2f7396852ed",
+        "status": "UNAVAILABLE",
+        "report_hash": "3fcc6cdabad2571a62a12f3d40dacd82cdd01357a859986095fb2a0b6e790fc8"
+      }
+    },
+    {
+      "route": "v2/lab/studies/d79d41f7673c54dd05b168b39ccf68c0296fd4e50c128258f8a3e2f7396852ed",
+      "method": "GET",
+      "request_schema": null,
+      "request": null,
+      "response_schema": "study",
+      "status": 200,
+      "body": {
+        "study": "d79d41f7673c54dd05b168b39ccf68c0296fd4e50c128258f8a3e2f7396852ed",
+        "kind": "forecast",
+        "at": "2026-12-18T12:00:00Z",
+        "request_hash": "f4aa7bd8811ef29dc66daeba3492bff8195707577fde16d7d8022fec6d5730a9",
+        "configuration": {
+          "asset": "station",
+          "dt_s": 60,
+          "parameter_version": "p1",
+          "scenario": "sensor_loss",
+          "steps": 4,
+          "weather_id": "exercise"
+        },
+        "report": {
+          "status": "UNAVAILABLE",
+          "facility": "lab",
+          "asset": "station",
+          "issue": "2026-12-18T12:00:00Z",
+          "stream": "live",
+          "model": "phase2-enthalpy-component-v1",
+          "parameter_version": "p1",
+          "parameters": {
+            "facility": "lab",
+            "asset": "station",
+            "version": "p1",
+            "parameters": [
+              {
+                "group": "thermal",
+                "name": "pool_ua",
+                "value": 25.0,
+                "unit": "W/K",
+                "source": "LAB-only",
+                "provenance": "SIMULATED",
+                "lower": 1,
+                "upper": 100,
+                "uncertainty": null,
+                "status": "ASSUMED",
+                "version": "p1"
+              },
+              {
+                "group": "condensate",
+                "name": "retained_capacity",
+                "value": 10.0,
+                "unit": "kg",
+                "source": "LAB-only",
+                "provenance": "SIMULATED",
+                "lower": 0.5,
+                "upper": 20,
+                "uncertainty": null,
+                "status": "ASSUMED",
+                "version": "p1"
+              },
+              {
+                "group": "thermal",
+                "name": "minimum_wall",
+                "value": 240.0,
+                "unit": "K",
+                "source": "LAB-only",
+                "provenance": "SIMULATED",
+                "lower": 230,
+                "upper": 260,
+                "uncertainty": null,
+                "status": "ASSUMED",
+                "version": "p1"
+              },
+              {
+                "group": "thermal",
+                "name": "maximum_wall",
+                "value": 310.0,
+                "unit": "K",
+                "source": "LAB-only",
+                "provenance": "SIMULATED",
+                "lower": 300,
+                "upper": 330,
+                "uncertainty": null,
+                "status": "ASSUMED",
+                "version": "p1"
+              },
+              {
+                "group": "environment",
+                "name": "cold_wall",
+                "value": 253.0,
+                "unit": "K",
+                "source": "LAB-only",
+                "provenance": "SIMULATED",
+                "lower": 240,
+                "upper": 270,
+                "uncertainty": null,
+                "status": "ASSUMED",
+                "version": "p1"
+              },
+              {
+                "group": "environment",
+                "name": "warm_wall",
+                "value": 290.0,
+                "unit": "K",
+                "source": "LAB-only",
+                "provenance": "SIMULATED",
+                "lower": 280,
+                "upper": 305,
+                "uncertainty": null,
+                "status": "ASSUMED",
+                "version": "p1"
+              }
+            ]
+          },
+          "provenance": "SIMULATED",
+          "scenario": "sensor_loss",
+          "configuration": {
+            "dt_s": 60,
+            "steps": 4,
+            "horizon_s": 240
+          },
+          "inputs": [
+            {
+              "id": "437f3013048b13751ced4d99db22371aa60a3dbf2f504735ee2daa54ef25d093",
+              "facility": "lab",
+              "sector": "A",
+              "asset": "station",
+              "sensor": "liquid_mass",
+              "event": "liquid_mass-1797595200",
+              "stream": "live",
+              "kind": "liquid_mass",
+              "observed_at": "2026-12-18T12:00:00Z",
+              "ingested_at": "2026-12-18T12:00:00Z",
+              "raw": 2.0,
+              "raw_unit": "kg",
+              "reported_basis": "condensate",
+              "reported_quality": "GOOD",
+              "value": 2.0,
+              "unit": "kg",
+              "basis": "condensate",
+              "provider": "bench",
+              "source": "fixture",
+              "provenance": "SIMULATED",
+              "calibration": {
+                "reference": "LAB-only",
+                "valid_from": "2026-01-01T00:00:00Z",
+                "expires": "2027-01-01T00:00:00Z",
+                "uncertainty_si": null
+              },
+              "adapter": "REST",
+              "validation": {
+                "quality": "VALID",
+                "flags": [],
+                "usable": true
+              },
+              "version": 1,
+              "replaces": null,
+              "method": "units-v1:kg:kg",
+              "payload_sha256": "e66038712d3ed9068d29ba979f8272512683666d683f60fc416f3b8e2157d0cc",
+              "value_provenance": "SIMULATED",
+              "normalized_from": "437f3013048b13751ced4d99db22371aa60a3dbf2f504735ee2daa54ef25d093",
+              "policy_ref": "lab-only"
+            },
+            {
+              "id": "d74ce6777fdc39dbd13c6dd02f41b60dd21f0f6e7b3b61a65a88b2ef3624f0c2",
+              "facility": "lab",
+              "sector": "A",
+              "asset": "station",
+              "sensor": "ice_mass",
+              "event": "ice_mass-1797595200",
+              "stream": "live",
+              "kind": "ice_mass",
+              "observed_at": "2026-12-18T12:00:00Z",
+              "ingested_at": "2026-12-18T12:00:00Z",
+              "raw": 0.0,
+              "raw_unit": "kg",
+              "reported_basis": "retained_ice",
+              "reported_quality": "GOOD",
+              "value": 0.0,
+              "unit": "kg",
+              "basis": "retained_ice",
+              "provider": "bench",
+              "source": "fixture",
+              "provenance": "SIMULATED",
+              "calibration": {
+                "reference": "LAB-only",
+                "valid_from": "2026-01-01T00:00:00Z",
+                "expires": "2027-01-01T00:00:00Z",
+                "uncertainty_si": null
+              },
+              "adapter": "REST",
+              "validation": {
+                "quality": "VALID",
+                "flags": [],
+                "usable": true
+              },
+              "version": 1,
+              "replaces": null,
+              "method": "units-v1:kg:kg",
+              "payload_sha256": "4089ee06fa406f9bb31ecdcf7fe92b56be07b4f1b2f37ae03df1e3c4e284d921",
+              "value_provenance": "SIMULATED",
+              "normalized_from": "d74ce6777fdc39dbd13c6dd02f41b60dd21f0f6e7b3b61a65a88b2ef3624f0c2",
+              "policy_ref": "lab-only"
+            },
+            {
+              "id": "bf697ca958c3ceb7b75d2e0139e1b3299871aa44d6dc4a5183c2948b7712f99b",
+              "facility": "lab",
+              "sector": "A",
+              "asset": "station",
+              "sensor": "pool_temperature",
+              "event": "pool_temperature-1797595200",
+              "stream": "live",
+              "kind": "pool_temperature",
+              "observed_at": "2026-12-18T12:00:00Z",
+              "ingested_at": "2026-12-18T12:00:00Z",
+              "raw": 274.0,
+              "raw_unit": "K",
+              "reported_basis": "liquid",
+              "reported_quality": "GOOD",
+              "value": 274.0,
+              "unit": "K",
+              "basis": "liquid",
+              "provider": "bench",
+              "source": "fixture",
+              "provenance": "SIMULATED",
+              "calibration": {
+                "reference": "LAB-only",
+                "valid_from": "2026-01-01T00:00:00Z",
+                "expires": "2027-01-01T00:00:00Z",
+                "uncertainty_si": null
+              },
+              "adapter": "REST",
+              "validation": {
+                "quality": "VALID",
+                "flags": [],
+                "usable": true
+              },
+              "version": 1,
+              "replaces": null,
+              "method": "units-v1:K:K",
+              "payload_sha256": "f8d64ed74255073f9e62f1f93f4a38dc499333ecdc0045a2d742c1e402ee95eb",
+              "value_provenance": "SIMULATED",
+              "normalized_from": "bf697ca958c3ceb7b75d2e0139e1b3299871aa44d6dc4a5183c2948b7712f99b",
+              "policy_ref": "lab-only"
+            }
+          ],
+          "missing": [
+            "wall"
+          ],
+          "inconsistencies": [],
+          "excluded_sensors": [],
+          "assumptions": [
+            "pure-water equilibrium, known retained inventory, no inflow or ongoing discharge",
+            "imposed constant wall and constant heat conductance over tested range",
+            "removal if evaluated is an instantaneous hypothetical mass and enthalpy debit"
+          ],
+          "uncertainty": "Not a probability or validated forecast. Input uncertainties where documented.",
+          "limitations": [
+            "component only; no independent prediction of wall temperature, blockage or network flow",
+            "not a pump command or proof of safe access"
+          ],
+          "alternatives": [],
+          "recommendation": "inspect input evidence; no action authorized"
+        }
+      }
+    },
+    {
+      "route": "v2/lab/measurements",
+      "method": "POST",
+      "request_schema": null,
+      "request": {
+        "operation_id": "invalid"
+      },
+      "response_schema": "error",
+      "status": 422,
+      "body": {
+        "error": "request not accepted",
+        "code": "INVALID_PAYLOAD"
+      }
+    }
+  ]
+}

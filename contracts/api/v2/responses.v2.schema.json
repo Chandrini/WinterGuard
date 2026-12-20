@@ -1,0 +1,1004 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WinterGuard v2 response envelopes; scientific reports and configuration are extensible",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 0
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "quality",
+        "flags",
+        "usable"
+      ],
+      "properties": {
+        "quality": {
+          "enum": [
+            "QUARANTINED",
+            "VALID",
+            "WATCH"
+          ]
+        },
+        "flags": {
+          "$ref": "#/$defs/flags"
+        },
+        "usable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "calibration": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "reference",
+            "valid_from",
+            "expires",
+            "uncertainty_si"
+          ],
+          "properties": {
+            "reference": {
+              "$ref": "#/$defs/id"
+            },
+            "valid_from": {
+              "$ref": "#/$defs/time"
+            },
+            "expires": {
+              "$ref": "#/$defs/time"
+            },
+            "uncertainty_si": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "measurement": {
+      "type": "object",
+      "required": [
+        "id",
+        "facility",
+        "sector",
+        "asset",
+        "sensor",
+        "event",
+        "stream",
+        "kind",
+        "provider",
+        "source",
+        "policy_ref",
+        "observed_at",
+        "ingested_at",
+        "raw",
+        "raw_unit",
+        "reported_basis",
+        "reported_quality",
+        "value",
+        "unit",
+        "basis",
+        "provenance",
+        "value_provenance",
+        "calibration",
+        "adapter",
+        "validation",
+        "version",
+        "replaces",
+        "method",
+        "payload_sha256",
+        "normalized_from"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/hash"
+        },
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "sector": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "sensor": {
+          "$ref": "#/$defs/id"
+        },
+        "event": {
+          "$ref": "#/$defs/id"
+        },
+        "stream": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/id"
+        },
+        "provider": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/time"
+        },
+        "ingested_at": {
+          "$ref": "#/$defs/time"
+        },
+        "raw": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_unit": {
+          "type": "string"
+        },
+        "reported_basis": {
+          "type": "string"
+        },
+        "reported_quality": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "REAL",
+            "GENERATED",
+            "SIMULATED"
+          ]
+        },
+        "value_provenance": {
+          "enum": [
+            "REAL",
+            "DERIVED",
+            "GENERATED",
+            "SIMULATED",
+            "UNAVAILABLE"
+          ]
+        },
+        "calibration": {
+          "$ref": "#/$defs/calibration"
+        },
+        "adapter": {
+          "enum": [
+            "VIRTUAL",
+            "MQTT",
+            "REST",
+            "CSV"
+          ]
+        },
+        "validation": {
+          "$ref": "#/$defs/validation"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "type": "string"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "normalized_from": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "row",
+        "id",
+        "status",
+        "flags"
+      ],
+      "properties": {
+        "row": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "VALID",
+            "WATCH",
+            "QUARANTINED",
+            "DUPLICATE",
+            "REJECTED"
+          ]
+        },
+        "flags": {
+          "$ref": "#/$defs/flags"
+        }
+      },
+      "additionalProperties": false
+    },
+    "case": {
+      "type": "object",
+      "required": [
+        "incident_id",
+        "asset_id",
+        "sensor_id",
+        "department",
+        "lead_sector",
+        "sectors",
+        "owner",
+        "state",
+        "version",
+        "opened_at",
+        "run_id",
+        "variant",
+        "reason",
+        "synthetic_fixture",
+        "inspection_ref",
+        "review_snapshot"
+      ],
+      "properties": {
+        "incident_id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "sensor_id": {
+          "type": "string"
+        },
+        "department": {
+          "type": "string"
+        },
+        "lead_sector": {
+          "$ref": "#/$defs/id"
+        },
+        "sectors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0
+        },
+        "owner": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "enum": [
+            "OPEN",
+            "ACKNOWLEDGED",
+            "INSPECTED",
+            "READY_FOR_REVIEW",
+            "CLOSED"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "opened_at": {
+          "$ref": "#/$defs/time"
+        },
+        "run_id": {
+          "$ref": "#/$defs/id"
+        },
+        "variant": {
+          "const": "live"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "synthetic_fixture": {
+          "type": "boolean"
+        },
+        "inspection_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review_snapshot": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "job",
+        "stream",
+        "results",
+        "incidents",
+        "accepted"
+      ],
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/hash"
+        },
+        "stream": {
+          "$ref": "#/$defs/id"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/result"
+          },
+          "minItems": 1,
+          "maxItems": 48
+        },
+        "incidents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "import_detail": {
+      "type": "object",
+      "required": [
+        "job",
+        "stream",
+        "results",
+        "incidents",
+        "accepted",
+        "at",
+        "adapter",
+        "principal",
+        "request_hash",
+        "source_digest"
+      ],
+      "properties": {
+        "job": {
+          "$ref": "#/$defs/hash"
+        },
+        "stream": {
+          "$ref": "#/$defs/id"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/result"
+          },
+          "minItems": 1,
+          "maxItems": 48
+        },
+        "incidents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "adapter": {
+          "enum": [
+            "REST",
+            "VIRTUAL",
+            "MQTT",
+            "CSV"
+          ]
+        },
+        "principal": {
+          "$ref": "#/$defs/id"
+        },
+        "request_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "source_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/measurement"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "registry": {
+      "type": "object",
+      "required": [
+        "facility",
+        "scope",
+        "assets",
+        "sensors"
+      ],
+      "properties": {
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "enum": [
+            "LAB",
+            "FIELD",
+            "ARCHIVE"
+          ]
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0
+        },
+        "sensors": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "topology": {
+      "type": "object",
+      "required": [
+        "graph",
+        "completeness"
+      ],
+      "properties": {
+        "graph": {
+          "type": "object"
+        },
+        "completeness": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assessment": {
+      "type": "object",
+      "required": [
+        "facility",
+        "asset",
+        "sector",
+        "at",
+        "scope",
+        "stream",
+        "policy",
+        "health",
+        "observed",
+        "derived",
+        "missing",
+        "inconsistencies",
+        "no_limits",
+        "triggers",
+        "severity",
+        "confidence",
+        "possible_causes",
+        "impact",
+        "inspection",
+        "limitations"
+      ],
+      "properties": {
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "stream": {
+          "$ref": "#/$defs/id"
+        },
+        "policy": {
+          "$ref": "#/$defs/id"
+        },
+        "health": {
+          "type": "object"
+        },
+        "observed": {
+          "type": "object"
+        },
+        "derived": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0
+        },
+        "missing": {
+          "$ref": "#/$defs/flags"
+        },
+        "inconsistencies": {
+          "$ref": "#/$defs/flags"
+        },
+        "no_limits": {
+          "$ref": "#/$defs/flags"
+        },
+        "triggers": {
+          "$ref": "#/$defs/flags"
+        },
+        "severity": {
+          "enum": [
+            "NOMINAL",
+            "UNCERTAIN",
+            "WATCH"
+          ]
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "possible_causes": {
+          "$ref": "#/$defs/flags"
+        },
+        "impact": {
+          "type": "string"
+        },
+        "inspection": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limitations": {
+          "$ref": "#/$defs/flags"
+        },
+        "connectivity_review": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sector": {
+      "type": "object",
+      "required": [
+        "sector",
+        "assets",
+        "at",
+        "scope"
+      ],
+      "properties": {
+        "sector": {
+          "$ref": "#/$defs/id"
+        },
+        "assets": {
+          "type": "object"
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "scope": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "cases": {
+      "type": "object",
+      "required": [
+        "items",
+        "next_offset"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/case"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "case_detail": {
+      "type": "object",
+      "required": [
+        "incident",
+        "actions",
+        "action_count"
+      ],
+      "properties": {
+        "incident": {
+          "$ref": "#/$defs/case"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0,
+          "maxItems": 20
+        },
+        "action_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "case_action": {
+      "type": "object",
+      "required": [
+        "incident"
+      ],
+      "properties": {
+        "incident": {
+          "$ref": "#/$defs/case"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sweep": {
+      "type": "object",
+      "required": [
+        "evaluated",
+        "active"
+      ],
+      "properties": {
+        "evaluated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "study_receipt": {
+      "type": "object",
+      "required": [
+        "study",
+        "status",
+        "report_hash"
+      ],
+      "properties": {
+        "study": {
+          "$ref": "#/$defs/hash"
+        },
+        "status": {
+          "enum": [
+            "SIMULATED",
+            "UNAVAILABLE",
+            "COMPUTED"
+          ]
+        },
+        "report_hash": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "study": {
+      "type": "object",
+      "required": [
+        "study",
+        "kind",
+        "at",
+        "request_hash",
+        "configuration",
+        "report"
+      ],
+      "properties": {
+        "study": {
+          "$ref": "#/$defs/hash"
+        },
+        "kind": {
+          "enum": [
+            "forecast",
+            "backtest",
+            "fit",
+            "validate"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/time"
+        },
+        "request_hash": {
+          "$ref": "#/$defs/hash"
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "report": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "parameters": {
+      "type": "object",
+      "required": [
+        "sets"
+      ],
+      "properties": {
+        "sets": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "readiness": {
+      "type": "object",
+      "required": [
+        "status",
+        "pilot_started",
+        "advisory_only",
+        "requirements",
+        "matrix"
+      ],
+      "properties": {
+        "status": {
+          "const": "UNAVAILABLE"
+        },
+        "pilot_started": {
+          "const": false
+        },
+        "advisory_only": {
+          "const": true
+        },
+        "requirements": {
+          "type": "object"
+        },
+        "matrix": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "facility",
+        "scope",
+        "points",
+        "field_fit"
+      ],
+      "properties": {
+        "facility": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "const": "ARCHIVAL_ONLY"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "minItems": 0
+        },
+        "field_fit": {
+          "const": "UNAVAILABLE"
+        }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "error"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/receipt"
+    },
+    {
+      "$ref": "#/$defs/import_detail"
+    },
+    {
+      "$ref": "#/$defs/history"
+    },
+    {
+      "$ref": "#/$defs/registry"
+    },
+    {
+      "$ref": "#/$defs/topology"
+    },
+    {
+      "$ref": "#/$defs/assessment"
+    },
+    {
+      "$ref": "#/$defs/sector"
+    },
+    {
+      "$ref": "#/$defs/cases"
+    },
+    {
+      "$ref": "#/$defs/case_detail"
+    },
+    {
+      "$ref": "#/$defs/case_action"
+    },
+    {
+      "$ref": "#/$defs/sweep"
+    },
+    {
+      "$ref": "#/$defs/study_receipt"
+    },
+    {
+      "$ref": "#/$defs/study"
+    },
+    {
+      "$ref": "#/$defs/parameters"
+    },
+    {
+      "$ref": "#/$defs/readiness"
+    },
+    {
+      "$ref": "#/$defs/reference"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}
