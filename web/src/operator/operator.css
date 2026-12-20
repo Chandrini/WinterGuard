@@ -323,3 +323,22 @@ select:focus-visible, a:focus-visible { outline:2px solid var(--warn); }
 @media (max-width:850px) {
   .workspace.inspector-collapsed { grid-template-columns:100%; }
 }
+/* Extreme-weather workflow: advisory warning, supervisor declaration, backend forecast. */
+.weather-flow { display:grid; gap:6px; margin:8px 0; }
+.weather-flow button { justify-self:start; }
+.weather-warning { color:var(--warn); gap:8px; }
+.weather-declared { color:#fff; }
+.monitor .summary span.declared { color:var(--warn); }
+.record .forecast { margin:14px 0; padding:14px; border:1px solid var(--line); background:#121b26; }
+.forecast h3 { display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:15px; }
+.forecast h4 { margin:12px 0 4px; font-size:13px; }
+.forecast-table { width:100%; border-collapse:collapse; margin:10px 0; font-size:13px; }
+.forecast-table th, .forecast-table td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+.forecast-table td:not(:first-child) { font-family:var(--mono); }
+.forecast .options { margin:4px 0; padding-left:18px; font-size:13px; }
+.forecast .options small { display:block; color:var(--muted); }
+.forecast .provenance { display:block; color:var(--muted); }
+.forecast-chart { margin:10px 0; }
+.forecast-plots { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; }
+.forecast-plot { height:250px; min-width:0; background:#0e151e; border:1px solid var(--line); border-radius:4px; }
+.forecast-chart figcaption { margin-top:6px; font-size:12px; color:var(--muted); }

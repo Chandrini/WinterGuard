@@ -7,6 +7,7 @@ import replay from './replay.json';
 const Metrics = lazy(() => import('./Metrics'));
 import { contextFor, labLink, replayFacility, selectionProps, type EmbeddedProps, type TwinContext } from './twinContext';
 import type { Asset } from '../landfill/site';
+import { ForecastPanel, useWeather, WeatherControl } from './Forecast';
 
 type Launch = {context:TwinContext; originTab:number; originalAsset:string; filter:string};
 type HostProps = {
@@ -94,6 +95,7 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
   const [inspectorOpen, setInspectorOpen] = useState(true);
   const selected = assets.find(a => a.id === assetId)!;
   const role = replay.assignments.find(r => r.subject === operator)!;
+  const weather = useWeather(role.department === 'supervision');
   const registry = replay.registry[assetId as keyof typeof replay.registry];
   const incident = replay.alerts.find(item => item.asset === assetId && item.id === caseId)
     ?? replay.alerts.find(item => item.asset === assetId);
@@ -224,6 +226,7 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
         value={drafts[incident.id] ?? ''} onChange={e => setDrafts({...drafts,[incident.id]:e.target.value})} /></label>
       <button>Record note</button>
     </form>}
+    {tab === 3 && <ForecastPanel weather={weather} assetId={assetId} assetName={nameOf(assetId)}/>}
     {tab !== 4 && <button onClick={() => go(4)}>Review recovery evidence</button>}
     {tab === 4 && <>
       <h3>Recovery evidence</h3>
@@ -262,7 +265,8 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
         <div><h1>{simulation ? 'Pipeline simulation' : tab === 0 ? 'Facility overview' : tabs[tab]}</h1><small>01 Jan 2026 · UTC replay · {role.department} / {role.sector}</small></div>
         <div><b>{replay.alerts.length}</b> Active incidents</div>
         <div><b>{unread}</b> Unacknowledged</div>
-        <span><Snowflake size={16}/> Normal mode</span>
+        <span className={weather.declared ? 'declared' : undefined}><Snowflake size={16}/>
+          {weather.declared ? 'Extreme weather declared' : 'Normal mode'}</span>
       </div>
       <div className="compact-toggle">{simulationToggle}</div>
       <div className={simulation ? 'workspace engineering' : tab === 0 ? 'workspace overview-grid'
@@ -288,8 +292,8 @@ export default function Dashboard({ inputs, operator, exit }: Props) {
             <div className="below">{queue}<section className="weather"><h2>Weather & exposure</h2>
               <p><Snowflake size={18}/> {inputs.tAir} °C &nbsp;·&nbsp; {inputs.wind} m/s</p>
               <small>Scenario inputs only · {inputs.diameterIn} in / {inputs.insMm} mm insulation</small>
-              <p>Declaration cleared at {time(replay.clear)} UTC. Incidents remain open.</p>
-              <small>Forecast unavailable · no active declaration.</small>
+              <WeatherControl weather={weather} tAir={inputs.tAir} wind={inputs.wind}/>
+              <small>Replay history: declaration cleared at {time(replay.clear)} UTC. Incidents remain open.</small>
             </section></div>
           </> : tab === 5 ? <section className="record"><h2>Local incident history</h2>
             {replay.alerts.map(item => <div key={item.id}><p>{item.at} · {item.owner} · {titles[item.sensor]} · {state(item.id)}</p>

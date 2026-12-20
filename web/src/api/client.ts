@@ -55,8 +55,8 @@ export type Labelled<T> = Readonly<{data: T; facility: string; label: string; pa
 export function createClient(facility: string = LAB_FACILITY, fetchImpl: Fetch = (i, n) => fetch(i, n)) {
   const base = `/api/v2/${part(facility)}`
   const label = facility === LAB_FACILITY ? LAB_LABEL : 'ARCHIVE'
-  async function send<T>(method: 'GET' | 'POST', parts: (string | number)[], body?: object): Promise<Labelled<T>> {
-    const path = [base, ...parts.map(part)].join('/')
+  async function send<T>(method: 'GET' | 'POST', parts: (string | number)[], body?: object, root = base): Promise<Labelled<T>> {
+    const path = [root, ...parts.map(part)].join('/')
     const token = currentToken()
     const response = await fetchImpl(path, {method, credentials:'same-origin', cache:'no-store', redirect:'error',
       headers:{Accept:'application/json', ...(body && {'Content-Type':'application/json'}), ...(token && {'X-WG-Auth': token})},
@@ -90,6 +90,20 @@ export function createClient(facility: string = LAB_FACILITY, fetchImpl: Fetch =
     listTasks: (offset = 0, limit = 20) => get('tasks', offset, limit),
     getTask: (id: string) => get('tasks', id),
     taskAction: (id: string, action: TaskAction, body: Write & Record<string, Json>) => write(['tasks', id, action], body),
+    // Extreme-weather declaration: existing v1 route and audit trail (backend/api.py post_weather). Duty only.
+    weather: (action: 'declare' | 'clear', eventId: string, at: string) =>
+      send<{status: string; active_event_id?: string | null; event_id?: string}>('POST', ['weather'],
+        {event_id: part(eventId), action, at}, '/api/v1'),
+    parameters: () => get<{sets: {asset: string; version: string}[]}>('parameters'),
+    // Simulation runs (backend/phase4/twin.py create/execute). Duty and an active declaration required.
+    createRun: (body: RunRequest & {operation_id?: string}) =>
+      send<RunSummary>('POST', ['runs'], {...body, operation_id: body.operation_id ?? newOperationId()}),
+    startRun: (id: string, expected_version: number) => write<RunSummary>(['runs', id, 'start'], {expected_version}),
+    // Fresh synthetic LAB frame from the virtual stream (backend/phase4/streams.py). SIMULATED provenance, never field data.
+    streams: () => get<{items: {id: string; state: string; version: number; samples: number; counts: Record<string, number>}[]}>('streams', 0, 20),
+    streamAction: (id: string, action: 'resume' | 'pause', expected_version: number) =>
+      write<{id: string; state: string; version: number}>(['streams', id, action], {expected_version}),
+    tick: (id: string) => send<{id: string; state: string; version: number}>('POST', ['streams', id, 'tick'], {operation_id: newOperationId()}),
     // whoami: no backend route yet (asked of Sharan). Do not derive identity from the login picker.
   }
 }
@@ -104,5 +118,12 @@ export type CasePage = {items: Case[]; next_offset: number | null}
 export type CaseDetail = {incident: Case; actions: Json[]; action_count: number}
 export type Interventions = {advisory_status: string; human_approval_required: boolean;
   approval: Json; heating: {status?: string; required_checks?: string[]} & Record<string, Json>;
-  options: Json[]; limitations: Json}
-export type Comparison = {delta_ice_kg: number; effect: string; provenance: Json; uncertainty: Json}
+  options: Json[]; limitations: Json; invalidation_reasons?: string[]; uncertainty?: Json;
+  baseline?: ComponentState; evaluated_at?: string}
+export type Comparison = {delta_ice_kg: number; effect: string; provenance: Json; uncertainty: Json;
+  baseline?: ComponentState; trial?: ComponentState}
+export type ComponentState = {wall_k: number; end_temp_k: number; liquid_kg: number; ice_kg: number;
+  max_mass_residual_kg?: number; max_energy_residual_j?: number}
+export type RunRequest = {target: string; initial: string; parameter_version: string;
+  scenario: 'baseline' | 'cold' | 'thaw' | 'sensor_loss'; steps: number; dt_s: 30 | 60 | 120; weather_id: string}
+export type RunSummary = {id: string; version: number; state: string; snapshot: string; replay_of: string | null}
