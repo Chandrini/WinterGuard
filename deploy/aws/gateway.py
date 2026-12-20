@@ -40,7 +40,9 @@ _LAB = r'/v2/' + LAB_FACILITY
 ALLOWED = {
     'GET': [re.compile(rf'^{_LAB}(/{_ID})+$')],
     'POST': [re.compile(p) for p in (
-        rf'^{_LAB}/cases/{_ID}/(ack|inspect|propose|confirm)$',
+        rf'^{_LAB}/cases/{_ID}/(ack|inspect|propose|confirm|escalate|reassign)$',
+        rf'^{_LAB}/tasks$',
+        rf'^{_LAB}/tasks/{_ID}/(accept|begin|submit|review|approve|return|reassign)$',
         rf'^{_LAB}/runs$',
         rf'^{_LAB}/runs/{_ID}/start$',
         rf'^{_LAB}/streams/{_ID}/(tick|resume|pause)$',

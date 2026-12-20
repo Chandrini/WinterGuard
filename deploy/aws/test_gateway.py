@@ -145,6 +145,9 @@ class GatewayTest(unittest.TestCase):
         self.assertFalse(allowed('GET', '/v2/synthetic-regression-v1'))
         self.assertFalse(allowed('DELETE', '/v2/synthetic-regression-v1/registry'))
         self.assertTrue(allowed('POST', '/v2/synthetic-regression-v1/cases/case-1/confirm'))
+        self.assertTrue(allowed('POST', '/v2/synthetic-regression-v1/tasks/t1/submit'))
+        self.assertFalse(allowed('POST', '/v2/synthetic-regression-v1/streams/winter/fault'))
+        self.assertFalse(allowed('POST', '/v2/synthetic-regression-v1/virtual'))
 
 
 if __name__ == '__main__':

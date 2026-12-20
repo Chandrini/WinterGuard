@@ -66,3 +66,24 @@ test('asset and facility mapping equals the backend handover and never guesses',
   expect(twinAsset('unknown')).toBeUndefined();
   for (const teaching of ['lt-01', 'ls-01', 'lp-01', 'ld-01', 'ls-02', 'lr-01']) expect(backendAsset(teaching)).toBeUndefined();
 });
+
+test('case actions send exactly the backend body, one operation id per intent, and surface the server code', async () => {
+  const seen: {url: string; init?: RequestInit}[] = [];
+  const fakeWrite: Fetch = async (url, init) => {
+    seen.push({url, init});
+    const body = JSON.parse(String(init?.body ?? '{}'));
+    if (body.expected_version !== 1) return new Response(JSON.stringify({error:'request not accepted', code:'STALE_VERSION'}), {status:409});
+    return new Response(JSON.stringify({incident:{incident_id:'case-1', state:'ACKNOWLEDGED', version:2}}), {status:201});
+  };
+  const api = createClient(LAB_FACILITY, fakeWrite);
+  const ack = await api.act('case-1', 'ack', {expected_version:1, operation_id:'op-fixed'});
+  expect(ack.data.incident.state).toBe('ACKNOWLEDGED');
+  expect(seen[0].url).toBe('/api/v2/synthetic-regression-v1/cases/case-1/ack');
+  expect(seen[0].init?.method).toBe('POST');
+  expect(JSON.parse(String(seen[0].init?.body))).toEqual({expected_version:1, operation_id:'op-fixed'});
+  await api.act('case-1', 'confirm', {expected_version:1, decision:'HUMAN_CONFIRM_CLOSURE', safe:true});
+  expect(Object.keys(JSON.parse(String(seen[1].init?.body))).sort()).toEqual(['decision','expected_version','operation_id','safe']);
+  expect(JSON.parse(String(seen[1].init?.body)).operation_id).toMatch(/^op-[0-9a-f]{32}$/);
+  await expect(api.act('case-1', 'ack', {expected_version:7})).rejects.toMatchObject({status:409, code:'STALE_VERSION'});
+  for (const s of seen) expect(JSON.stringify(s.init?.headers)).not.toMatch(/authorization/i);
+});

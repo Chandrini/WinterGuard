@@ -9,7 +9,27 @@ import {currentToken} from './auth'
 export type Json = null | boolean | number | string | Json[] | {[key: string]: Json}
 
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly path: string, message: string) { super(message) }
+  /** `code` is the backend's machine-readable reason (e.g. STALE_VERSION, NOT_ASSIGNED). Key UI on it, not on prose. */
+  constructor(readonly status: number, readonly path: string, message: string, readonly code?: string) { super(message) }
+}
+
+/** One id per user intent. Reuse it when retrying the same intent after a network failure. */
+export function newOperationId(): string {
+  return 'op-' + crypto.randomUUID().replace(/-/g, '')
+}
+
+export type CaseAction = 'ack' | 'inspect' | 'propose' | 'confirm' | 'escalate' | 'reassign'
+export type TaskAction = 'accept' | 'begin' | 'submit' | 'review' | 'approve' | 'return' | 'reassign'
+/** Every write: the version the user saw, plus an operation id (generated if omitted). */
+export type Write = {expected_version: number; operation_id?: string}
+/** Exact bodies the backend accepts (backend/phase3/incidents.py ACTIONS; extra keys are refused). */
+export type CaseBody = {
+  ack: Write
+  inspect: Write & {reference: string; safe: boolean; evidence: string[]}
+  propose: Write & {resolution: string}
+  confirm: Write & {decision: 'HUMAN_CONFIRM_CLOSURE'; safe: true}
+  escalate: Write & {reason_ref: string}
+  reassign: Write & {owner: string; reason_ref: string}
 }
 
 /** Why a request failed, in words an operator can act on. Never suggests bypassing auth. */
@@ -35,14 +55,21 @@ export type Labelled<T> = Readonly<{data: T; facility: string; label: string; pa
 export function createClient(facility: string = LAB_FACILITY, fetchImpl: Fetch = (i, n) => fetch(i, n)) {
   const base = `/api/v2/${part(facility)}`
   const label = facility === LAB_FACILITY ? LAB_LABEL : 'ARCHIVE'
-  async function get<T = Json>(...parts: (string | number)[]): Promise<Labelled<T>> {
+  async function send<T>(method: 'GET' | 'POST', parts: (string | number)[], body?: object): Promise<Labelled<T>> {
     const path = [base, ...parts.map(part)].join('/')
     const token = currentToken()
-    const response = await fetchImpl(path, {method:'GET', credentials:'same-origin',
-      headers:{Accept:'application/json', ...(token && {'X-WG-Auth': token})}, cache:'no-store', redirect:'error'})
-    if (!response.ok) throw new ApiError(response.status, path, explain(response.status))
+    const response = await fetchImpl(path, {method, credentials:'same-origin', cache:'no-store', redirect:'error',
+      headers:{Accept:'application/json', ...(body && {'Content-Type':'application/json'}), ...(token && {'X-WG-Auth': token})},
+      ...(body && {body:JSON.stringify(body)})})
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({})) as {code?: unknown}
+      throw new ApiError(response.status, path, explain(response.status), typeof detail.code === 'string' ? detail.code : undefined)
+    }
     return {data: await response.json() as T, facility, label, path}
   }
+  const get = <T = Json>(...parts: (string | number)[]) => send<T>('GET', parts)
+  const write = <T>(parts: (string | number)[], body: Write & object) =>
+    send<T>('POST', parts, {...body, operation_id: body.operation_id ?? newOperationId()})
   return {
     facility, label,
     registry: () => get('registry'),
@@ -55,6 +82,15 @@ export function createClient(facility: string = LAB_FACILITY, fetchImpl: Fetch =
     run: (id: string) => get('runs', id),
     interventions: (runId: string) => get<Interventions>('runs', runId, 'interventions'),
     compare: (before: string, after: string) => get<Comparison>('runs', before, 'compare', after),
+    // Operator workflow (C3/C5). The server is the authority for every state change.
+    listCases: (offset = 0, limit = 20) => get<CasePage>('cases', offset, limit),
+    getCase: (id: string) => get<CaseDetail>('cases', id),
+    act: <A extends CaseAction>(id: string, action: A, body: CaseBody[A]) =>
+      write<{incident: Case}>(['cases', id, action], body),
+    listTasks: (offset = 0, limit = 20) => get('tasks', offset, limit),
+    getTask: (id: string) => get('tasks', id),
+    taskAction: (id: string, action: TaskAction, body: Write & Record<string, Json>) => write(['tasks', id, action], body),
+    // whoami: no backend route yet (asked of Sharan). Do not derive identity from the login picker.
   }
 }
 export type Client = ReturnType<typeof createClient>
