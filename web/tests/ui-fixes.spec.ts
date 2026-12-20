@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Windows browser-testing findings (point 6). Monitoring replay, component simulation and
 // historical observation must stay distinguishable; hidden labels must stay hidden in both hosts.
+// The onboarding globe is WebGL-heavy; on slower Windows GPUs a full run took ~45 s per test.
+test.describe.configure({timeout: 120_000});
+
 const visibleTags = (page: Page, scope: string) => page.evaluate(s =>
   [...document.querySelectorAll(s + ' .site-tag')].filter(e => (e as HTMLElement).offsetParent !== null).length, scope);
 
@@ -30,7 +33,6 @@ test('labels toggle hides equipment tags in the standalone twin', async ({page})
 });
 
 test('globe turns to the chosen place, including a repeat pick after dragging away', async ({page}) => {
-  test.setTimeout(120000);
   await page.route('https://api.open-meteo.com/**', route => route.fulfill({
     json: {daily: {temperature_2m_min: [-15], wind_speed_10m_max: [3]}}
   }));
@@ -51,7 +53,6 @@ test('globe turns to the chosen place, including a repeat pick after dragging aw
 });
 
 test('engineering workspace: labels, full width, no duplicate monitoring readings, no nested scroll', async ({page}) => {
-  test.setTimeout(90000);
   await login(page);
   await page.getByRole('button', {name:'View Simulation'}).click();
   const twin = page.locator('.embedded-twin');

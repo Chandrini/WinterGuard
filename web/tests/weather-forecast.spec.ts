@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 // Extreme-weather workflow (user decision, 20 Dec): warning -> duty declaration -> backend forecast
 // -> interventions. The backend is mocked here with responses captured from a local LAB run of
 // backend-phase-3 @473d377 (tests/fixtures/backend-lab/11-forecast-branch-a.json).
+// The onboarding globe is WebGL-heavy; on slower Windows GPUs a full run took ~45 s per test.
+test.describe.configure({timeout: 120_000});
+
 const lab = JSON.parse(readFileSync(new URL('./fixtures/backend-lab/11-forecast-branch-a.json', import.meta.url), 'utf8'));
 const LAB = '/api/v2/synthetic-regression-v1/';
 
@@ -64,7 +67,6 @@ test('warning is advisory; only the duty supervisor can declare; monitoring need
 });
 
 test('duty supervisor: declare, forecast, solver-evaluated interventions, end without closing incidents', async ({page}) => {
-  test.setTimeout(90000);
   const seen = backend(page);
   await login(page, 'demo-duty');
   await page.getByRole('button', {name:'Declare extreme weather'}).click();
